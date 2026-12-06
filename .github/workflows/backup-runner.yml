@@ -6,7 +6,13 @@ on:
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
     - cron: "41 * * * *"     # Claude watch, every hour
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
+    - cron: "47 1,13,17,21 * * *" # Backup Report if Claude is down: 8:47 AM, 12:47 PM, 4:47 PM, 8:47 PM ET
   workflow_dispatch:
+    inputs:
+      force_report:
+        description: "Send the Backup Report now even if Claude is fine (test)"
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -100,6 +106,25 @@ jobs:
           elif [ -z "$problem" ] && [ -n "$open" ]; then
             gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "Ads look normal again ($(date -u))."
           fi
+
+  backup-report:
+    # If Claude is down (status page, missed check-ins or usage limit), emails Ali
+    # the same info Jarvis would: leads + replies + security emails, website,
+    # ad spend, Story, open alerts. READ ONLY. Private details go by email only,
+    # never into this public repo's logs or issues.
+    # Secrets (Ali adds): GMAIL_USER, GMAIL_APP_PASSWORD, WINDSOR_API_KEY (optional).
+    if: github.event.schedule == '47 1,13,17,21 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send Backup Report if Claude is down
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+          FORCE: ${{ github.event.inputs.force_report }}
+        run: python3 .github/scripts/backup_report.py
 
   story:
     # Posts ONLY a file named for today's date (queue/YYYY-MM-DD.jpg).
