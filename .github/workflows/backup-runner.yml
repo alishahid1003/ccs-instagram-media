@@ -73,12 +73,15 @@ jobs:
           DAILY_CAP: "20"
         run: |
           if [ -z "$KEY" ]; then echo "No WINDSOR_API_KEY set - skipping"; exit 0; fi
-          get() { curl -s --max-time 60 "https://connectors.windsor.ai/$1?api_key=$KEY&date_preset=$2&fields=campaign,spend" ; }
-          meta=$(get facebook today | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
-          goog=$(get google_ads today | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
-          meta_y=$(get facebook last_1d | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
+          today=$(TZ=America/New_York date +%F); yday=$(TZ=America/New_York date -d yesterday +%F)
+          get() { curl -s --max-time 60 "https://connectors.windsor.ai/$1?api_key=$KEY&date_from=$2&date_to=$2&fields=date,campaign,spend" ; }
+          sum() { jq '[.data[]?.spend // 0 | tonumber] | add // 0'; }
+          meta=$(get facebook $today | sum)
+          goog=$(get google_ads $today | sum)
+          meta_y=$(get facebook $yday | sum)
+          goog_y=$(get google_ads $yday | sum)
           total=$(echo "$meta + $goog" | bc)
-          echo "Today: Meta \$$meta · Google \$$goog · total \$$total (cap \$$DAILY_CAP) · Meta yesterday \$$meta_y"
+          echo "Today: Meta \$$meta · Google \$$goog · total \$$total (cap \$$DAILY_CAP) · Yesterday: Meta \$$meta_y · Google \$$goog_y"
           problem=""
           if [ "$(echo "$total > $DAILY_CAP" | bc)" = "1" ]; then problem="Ad spend today \$$total is over the \$$DAILY_CAP/day cap (Meta \$$meta, Google \$$goog)"; fi
           if [ "$(echo "$meta_y == 0" | bc)" = "1" ]; then problem="${problem:+$problem · }Meta/Instagram ads spent \$0 yesterday - ads may be stopped"; fi
