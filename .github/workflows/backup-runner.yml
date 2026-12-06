@@ -1,0 +1,59 @@
+name: CCS Backup Runner
+# Runs on GitHub's servers. Needs no Claude and no Mac.
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # website watch
+    - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  site-watch:
+    if: github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check customcraftedsites.org
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 30 https://customcraftedsites.org || echo 000)
+          echo "Website status: $code"
+          if [ "$code" != "200" ]; then
+            open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "SITE DOWN in:title" --state open --json number -q length)
+            if [ "$open" = "0" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" -t "SITE DOWN: customcraftedsites.org ($code)" -b "Checked $(date -u). Backup Runner."
+            fi
+          fi
+
+  story:
+    # Posts ONLY a file named for today's date (queue/YYYY-MM-DD.jpg).
+    # Claude bots put a file there only for days with no Story already scheduled.
+    if: github.event.schedule == '7 14 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post today's Story
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER: "17841411554764624"
+        run: |
+          if [ -z "$IG_TOKEN" ]; then echo "No IG_TOKEN set - skipping"; exit 0; fi
+          if [ -f STOP ]; then echo "STOP file present - skipping"; exit 0; fi
+          today=$(TZ=America/New_York date +%F)
+          f="queue/$today.jpg"
+          if [ ! -f "$f" ]; then echo "No Story queued for $today"; exit 0; fi
+          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
+          id=$(curl -s -X POST "https://graph.facebook.com/v21.0/$IG_USER/media" \
+                 -d media_type=STORIES --data-urlencode image_url="$url" \
+                 -d access_token="$IG_TOKEN" | jq -r .id)
+          if [ -z "$id" ] || [ "$id" = "null" ]; then echo "Create failed"; exit 1; fi
+          sleep 20
+          curl -s -X POST "https://graph.facebook.com/v21.0/$IG_USER/media_publish" \
+               -d creation_id="$id" -d access_token="$IG_TOKEN" > out.json
+          jq -e .id out.json > /dev/null || { cat out.json; exit 1; }
+          git config user.name "ccs-backup-runner"
+          git config user.email "support@customcraftedsites.org"
+          git mv "$f" "posted/$today.jpg"
+          git commit -m "Posted Story $today"
+          git push
