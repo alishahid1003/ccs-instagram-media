@@ -6,7 +6,7 @@ on:
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
     - cron: "41 * * * *"     # Claude watch, every hour
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
-    - cron: "47 1,13,17,21 * * *" # Backup Report if Claude is down: 8:47 AM, 12:47 PM, 4:47 PM, 8:47 PM ET
+    - cron: "47 * * * *"     # Backup Report check every hour (emails only when Claude is down)
   workflow_dispatch:
     inputs:
       force_report:
@@ -36,7 +36,7 @@ jobs:
 
   claude-watch:
     # Watches whether Claude's bots are still running (usage limit or outage).
-    # Offline Mode writes heartbeat.json each run (11:23 AM, 3:23 PM, 7:23 PM ET).
+    # Hourly Claude "Heartbeat" bot + Offline Mode write heartbeat.json. Stale >100 min = backup on.
     if: github.event.schedule == '41 * * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -54,17 +54,15 @@ jobs:
           [ -z "$status" ] && status=$(curl -s --max-time 15 https://status.anthropic.com/api/v2/status.json | jq -r '.status.description // "unknown"')
           echo "Heartbeat age: ${age}h · usage-limit hits: $limit · Claude status: $status"
           src=$(jq -r '.source // ""' heartbeat.json 2>/dev/null)
+          mins=$(( (now - $(date -u -d "${hb:-1970-01-01T00:00:00Z}" +%s)) / 60 ))
           problem=""
           case "$status" in *Operational*|unknown|"") ;; *) problem="Claude status page says: $status";; esac
-          # Heartbeat checks only count once Offline Mode itself writes heartbeat.json
-          # (source starts with "Offline Mode"). Until then, no false alarms.
-          if [ "${src#Offline Mode}" != "$src" ]; then
-            # Daytime: a run is due every ~4h. Overnight gap is 16h.
-            if [ "$hour" -ge 12 ] && [ "$hour" -le 23 ] && [ "$age" -gt 5 ]; then problem="${problem:+$problem · }Claude bots missed their last run (${age}h ago)"; fi
-            if [ "$age" -gt 17 ]; then problem="${problem:+$problem · }Claude bots have not run for ${age}h"; fi
-          else
-            echo "Heartbeat not yet written by Offline Mode - staleness check off"
-          fi
+          # A Claude bot writes heartbeat.json every hour ("Heartbeat") and Offline Mode 3x/day.
+          # No check-in for over 100 minutes = Claude bots stopped (usage limit or outage).
+          # Skipped only while the last write came from a live chat setup.
+          case "$src" in live*|Live*) echo "Heartbeat from a live chat - staleness check off";;
+            *) if [ "$mins" -gt 100 ]; then problem="${problem:+$problem · }Claude bots have not checked in for $((mins/60))h $((mins%60))m (usage limit or outage)"; fi;;
+          esac
           if [ "$limit" != "0" ]; then problem="${problem:+$problem · }Claude usage limit hit by $limit bot run(s)"; fi
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "CLAUDE WATCH in:title" --state open --json number -q '.[0].number')
           if [ -n "$problem" ]; then
@@ -113,7 +111,7 @@ jobs:
     # ad spend, Story, open alerts. READ ONLY. Private details go by email only,
     # never into this public repo's logs or issues.
     # Secrets (Ali adds): GMAIL_USER, GMAIL_APP_PASSWORD, WINDSOR_API_KEY (optional).
-    if: github.event.schedule == '47 1,13,17,21 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '47 * * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

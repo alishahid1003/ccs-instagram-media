@@ -73,17 +73,34 @@ except Exception:  # noqa: BLE001
 reasons = []
 if claude_status not in ("All Systems Operational", "unknown"):
     reasons.append(f"Claude status page says: {claude_status}")
-if str(hb.get("source", "")).startswith("Offline Mode"):
-    if 12 <= now_et.hour <= 23 and age_h > 5:
-        reasons.append(f"Claude bots missed their last run ({age_h:.0f} h since last check-in)")
-    elif age_h > 17:
-        reasons.append(f"Claude bots have not run for {age_h:.0f} h")
+if not str(hb.get("source", "")).lower().startswith("live"):
+    if age_h > 100 / 60:
+        reasons.append(f"Claude bots have not checked in for {age_h:.1f} h (usage limit or outage)")
 if int(hb.get("usage_limit_hits", 0) or 0) > 0:
     reasons.append(f"Claude usage limit hit by {hb['usage_limit_hits']} bot run(s)")
 
 if not reasons and not force:
     print("Claude looks fine - no backup report needed.")
     raise SystemExit(0)
+
+# Runs hourly. Email right away when an outage starts (first hour), then at
+# 8 AM, 12 PM, 4 PM and 8 PM ET while it lasts - no hourly spam.
+if reasons and not force:
+    first = False
+    try:
+        out = subprocess.run(["gh", "issue", "list", "-R", os.environ["GITHUB_REPOSITORY"], "--search",
+                              "CLAUDE WATCH in:title", "--state", "open", "--json", "createdAt",
+                              "-q", ".[0].createdAt"], capture_output=True, text=True, timeout=60).stdout.strip()
+        if out:
+            opened = dt.datetime.strptime(out, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+            first = (now - opened).total_seconds() < 65 * 60
+        else:
+            first = True
+    except Exception:  # noqa: BLE001
+        first = True
+    if not first and now_et.hour not in (8, 12, 16, 20):
+        print("Outage report already sent - next one at 8 AM / 12 PM / 4 PM / 8 PM ET.")
+        raise SystemExit(0)
 if not reasons:
     reasons.append("Test run (started by hand)")
 print("Backup report needed.")  # no details in the public log
