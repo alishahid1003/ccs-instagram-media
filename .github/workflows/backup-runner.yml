@@ -75,7 +75,7 @@ jobs:
           if [ -z "$KEY" ]; then echo "No WINDSOR_API_KEY set - skipping"; exit 0; fi
           today=$(TZ=America/New_York date +%F); yday=$(TZ=America/New_York date -d yesterday +%F)
           get() { curl -s --max-time 60 "https://connectors.windsor.ai/$1?api_key=$KEY&date_from=$2&date_to=$2&fields=date,campaign,spend" ; }
-          sum() { jq '[.data[]?.spend // 0 | tonumber] | add // 0'; }
+          sum() { jq '([.data[]?.spend // 0 | tonumber] | add // 0) * 100 | round / 100'; }
           meta=$(get facebook $today | sum)
           goog=$(get google_ads $today | sum)
           meta_y=$(get facebook $yday | sum)
