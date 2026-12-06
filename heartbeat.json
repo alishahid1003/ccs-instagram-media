@@ -1,5 +1,6 @@
 {
- "last_run_utc": "2026-12-06T15:59:47Z",
- "source": "live chat setup",
- "usage_limit_hits": 0
+  "last_run_utc": "2026-12-06T18:30:35Z",
+  "source": "Live chat (Offline Mode fix)",
+  "usage_limit_hits": 0,
+  "mac": "on"
 }
