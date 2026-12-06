@@ -93,6 +93,7 @@ jobs:
           problem=""
           if [ "$(echo "$total > $DAILY_CAP" | bc)" = "1" ]; then problem="Ad spend today \$$total is over the \$$DAILY_CAP/day cap (Meta \$$meta, Google \$$goog)"; fi
           if [ "$(echo "$meta_y == 0" | bc)" = "1" ]; then problem="${problem:+$problem · }Meta/Instagram ads spent \$0 yesterday - ads may be stopped"; fi
+          if [ "$(echo "$goog_y == 0" | bc)" = "1" ]; then problem="${problem:+$problem · }Google Ads spent \$0 yesterday - ads may be stopped (credit out, billing or disapproval)"; fi
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "ADS WATCH in:title" --state open --json number -q '.[0].number')
           if [ -n "$problem" ] && [ -z "$open" ]; then
             gh issue create -R "$GITHUB_REPOSITORY" -t "ADS WATCH: $problem" -b "Read-only check $(date -u). Nothing was changed. Open Ads Manager / Google Ads to decide."
