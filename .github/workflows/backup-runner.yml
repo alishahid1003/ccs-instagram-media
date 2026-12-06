@@ -5,6 +5,7 @@ on:
     - cron: "*/30 * * * *"   # website watch
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
     - cron: "41 * * * *"     # Claude watch, every hour
+    - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
   workflow_dispatch:
 permissions:
   contents: write
@@ -58,6 +59,34 @@ jobs:
             fi
           elif [ -n "$open" ]; then
             gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "Claude bots are running again ($(date -u))."
+          fi
+
+  ads-watch:
+    # READ ONLY. Never changes ads, budgets or billing. Needs secret WINDSOR_API_KEY (Ali adds it).
+    if: github.event.schedule == '17 1,17,23 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Meta + Google ad spend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.WINDSOR_API_KEY }}
+          DAILY_CAP: "20"
+        run: |
+          if [ -z "$KEY" ]; then echo "No WINDSOR_API_KEY set - skipping"; exit 0; fi
+          get() { curl -s --max-time 60 "https://connectors.windsor.ai/$1?api_key=$KEY&date_preset=$2&fields=campaign,spend" ; }
+          meta=$(get facebook today | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
+          goog=$(get google_ads today | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
+          meta_y=$(get facebook last_1d | jq '[.data[]?.spend // 0 | tonumber] | add // 0')
+          total=$(echo "$meta + $goog" | bc)
+          echo "Today: Meta \$$meta · Google \$$goog · total \$$total (cap \$$DAILY_CAP) · Meta yesterday \$$meta_y"
+          problem=""
+          if [ "$(echo "$total > $DAILY_CAP" | bc)" = "1" ]; then problem="Ad spend today \$$total is over the \$$DAILY_CAP/day cap (Meta \$$meta, Google \$$goog)"; fi
+          if [ "$(echo "$meta_y == 0" | bc)" = "1" ]; then problem="${problem:+$problem · }Meta/Instagram ads spent \$0 yesterday - ads may be stopped"; fi
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "ADS WATCH in:title" --state open --json number -q '.[0].number')
+          if [ -n "$problem" ] && [ -z "$open" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" -t "ADS WATCH: $problem" -b "Read-only check $(date -u). Nothing was changed. Open Ads Manager / Google Ads to decide."
+          elif [ -z "$problem" ] && [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "Ads look normal again ($(date -u))."
           fi
 
   story:
