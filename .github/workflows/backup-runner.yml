@@ -7,18 +7,22 @@ on:
     - cron: "41 * * * *"     # Claude watch, every hour
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
     - cron: "47 * * * *"     # Backup Report check every hour (emails only when Claude is down)
+    - cron: "13 15 1 * *"    # Monthly backup test email, 1st of the month 10:13 AM ET (policy 8)
+    - cron: "19 15 6 3,6,9,12 *" # Quarterly access review reminder (policy 2)
   workflow_dispatch:
     inputs:
       force_report:
         description: "Send the Backup Report now even if Claude is fine (test)"
         type: boolean
         default: false
+# Least privilege: read-only by default; each job asks only for what it needs.
 permissions:
-  contents: write
-  issues: write
+  contents: read
 jobs:
   site-watch:
     if: github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      issues: write
     runs-on: ubuntu-latest
     steps:
       - name: Check customcraftedsites.org
@@ -38,9 +42,12 @@ jobs:
     # Watches whether Claude's bots are still running (usage limit or outage).
     # Hourly Claude "Heartbeat" bot + Offline Mode write heartbeat.json. Stale >100 min = backup on.
     if: github.event.schedule == '41 * * * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check heartbeat + Claude status
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,6 +83,8 @@ jobs:
   ads-watch:
     # READ ONLY. Never changes ads, budgets or billing. Needs secret WINDSOR_API_KEY (Ali adds it).
     if: github.event.schedule == '17 1,17,23 * * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      issues: write
     runs-on: ubuntu-latest
     steps:
       - name: Check Meta + Google ad spend
@@ -111,26 +120,31 @@ jobs:
     # ad spend, Story, open alerts. READ ONLY. Private details go by email only,
     # never into this public repo's logs or issues.
     # Secrets (Ali adds): GMAIL_USER, GMAIL_APP_PASSWORD, WINDSOR_API_KEY (optional).
-    if: github.event.schedule == '47 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '47 * * * *' || github.event.schedule == '13 15 1 * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Send Backup Report if Claude is down
         env:
           GH_TOKEN: ${{ github.token }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
-          FORCE: ${{ github.event.inputs.force_report }}
+          FORCE: ${{ github.event.inputs.force_report == 'true' || github.event.schedule == '13 15 1 * *' }}
         run: python3 .github/scripts/backup_report.py
 
   story:
     # Posts ONLY a file named for today's date (queue/YYYY-MM-DD.jpg).
     # Claude bots put a file there only for days with no Story already scheduled.
     if: github.event.schedule == '7 14 * * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Post today's Story
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
@@ -155,3 +169,16 @@ jobs:
           git mv "$f" "posted/$today.jpg"
           git commit -m "Posted Story $today"
           git push
+
+  access-review:
+    # Quarterly reminder (Mar/Jun/Sep/Dec 6). Opens an issue = GitHub emails Ali.
+    if: github.event.schedule == '19 15 6 3,6,9,12 *'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open access review reminder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create -R "$GITHUB_REPOSITORY" -t "ACCESS REVIEW due $(date +%Y-%m-%d)" -b "Quarterly security check (10 minutes): 1) Open the project doc 'Security Policy Pack (SOC 2 readiness)'. 2) For each account in the Access list, remove anyone who should not have access. 3) Check 2-step login is on. 4) Close this issue and write one line in the doc's Log."
