@@ -47,10 +47,18 @@ jobs:
           status=$(curl -s --max-time 15 https://status.claude.com/api/v2/status.json | jq -r '.status.description // empty')
           [ -z "$status" ] && status=$(curl -s --max-time 15 https://status.anthropic.com/api/v2/status.json | jq -r '.status.description // "unknown"')
           echo "Heartbeat age: ${age}h · usage-limit hits: $limit · Claude status: $status"
+          src=$(jq -r '.source // ""' heartbeat.json 2>/dev/null)
           problem=""
-          # Daytime: a run is due every ~4h. Overnight gap is 16h.
-          if [ "$hour" -ge 12 ] && [ "$hour" -le 23 ] && [ "$age" -gt 5 ]; then problem="Claude bots missed their last run (${age}h ago)"; fi
-          if [ "$age" -gt 17 ]; then problem="Claude bots have not run for ${age}h"; fi
+          case "$status" in *Operational*|unknown|"") ;; *) problem="Claude status page says: $status";; esac
+          # Heartbeat checks only count once Offline Mode itself writes heartbeat.json
+          # (source starts with "Offline Mode"). Until then, no false alarms.
+          if [ "${src#Offline Mode}" != "$src" ]; then
+            # Daytime: a run is due every ~4h. Overnight gap is 16h.
+            if [ "$hour" -ge 12 ] && [ "$hour" -le 23 ] && [ "$age" -gt 5 ]; then problem="${problem:+$problem · }Claude bots missed their last run (${age}h ago)"; fi
+            if [ "$age" -gt 17 ]; then problem="${problem:+$problem · }Claude bots have not run for ${age}h"; fi
+          else
+            echo "Heartbeat not yet written by Offline Mode - staleness check off"
+          fi
           if [ "$limit" != "0" ]; then problem="${problem:+$problem · }Claude usage limit hit by $limit bot run(s)"; fi
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "CLAUDE WATCH in:title" --state open --json number -q '.[0].number')
           if [ -n "$problem" ]; then
