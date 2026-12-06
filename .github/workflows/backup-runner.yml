@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "*/30 * * * *"   # website watch
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
+    - cron: "41 * * * *"     # Claude watch, every hour
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,6 +25,39 @@ jobs:
             if [ "$open" = "0" ]; then
               gh issue create -R "$GITHUB_REPOSITORY" -t "SITE DOWN: customcraftedsites.org ($code)" -b "Checked $(date -u). Backup Runner."
             fi
+          fi
+
+  claude-watch:
+    # Watches whether Claude's bots are still running (usage limit or outage).
+    # Offline Mode writes heartbeat.json each run (11:23 AM, 3:23 PM, 7:23 PM ET).
+    if: github.event.schedule == '41 * * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check heartbeat + Claude status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date -u +%s)
+          hb=$(jq -r '.last_run_utc // empty' heartbeat.json 2>/dev/null)
+          limit=$(jq -r '.usage_limit_hits // 0' heartbeat.json 2>/dev/null)
+          if [ -n "$hb" ]; then age=$(( (now - $(date -u -d "$hb" +%s)) / 3600 )); else age=999; fi
+          hour=$(TZ=America/New_York date +%-H)
+          status=$(curl -s --max-time 15 https://status.claude.com/api/v2/status.json | jq -r '.status.description // empty')
+          [ -z "$status" ] && status=$(curl -s --max-time 15 https://status.anthropic.com/api/v2/status.json | jq -r '.status.description // "unknown"')
+          echo "Heartbeat age: ${age}h · usage-limit hits: $limit · Claude status: $status"
+          problem=""
+          # Daytime: a run is due every ~4h. Overnight gap is 16h.
+          if [ "$hour" -ge 12 ] && [ "$hour" -le 23 ] && [ "$age" -gt 5 ]; then problem="Claude bots missed their last run (${age}h ago)"; fi
+          if [ "$age" -gt 17 ]; then problem="Claude bots have not run for ${age}h"; fi
+          if [ "$limit" != "0" ]; then problem="${problem:+$problem · }Claude usage limit hit by $limit bot run(s)"; fi
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "CLAUDE WATCH in:title" --state open --json number -q '.[0].number')
+          if [ -n "$problem" ]; then
+            if [ -z "$open" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" -t "CLAUDE WATCH: $problem" -b "Claude status page: $status. Checked $(date -u). Backup Runner keeps the website watch and queued Stories going. Fix: check Claude usage at claude.ai (Settings > Usage) or wait for the limit to reset."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "Claude bots are running again ($(date -u))."
           fi
 
   story:
