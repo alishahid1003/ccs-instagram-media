@@ -5,6 +5,7 @@ on:
     - cron: "*/30 * * * *"   # website watch
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
     - cron: "47 0 * * *"     # daily feed check, 7:47 PM ET
+    - cron: "37 17 * * *"    # daily Reel, 12:37 PM ET (always - Reels come from here)
     - cron: "41 * * * *"     # Claude watch, every hour
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
     - cron: "47 * * * *"     # Backup Report check every hour (emails only when Claude is down)
@@ -18,6 +19,10 @@ on:
         default: false
       ig_check:
         description: "Only test the Instagram key (read-only, posts nothing)"
+        type: boolean
+        default: false
+      reel_now:
+        description: "Post today's Reel now (skips if a Reel already went up today)"
         type: boolean
         default: false
 # Least privilege: read-only by default; each job asks only for what it needs.
@@ -144,7 +149,7 @@ jobs:
   story:
     # 9:07 AM ET. Only when Claude bots are down (heartbeat > 6 h old) and no Story
     # went up today: posts queue/YYYY-MM-DD.jpg, else the next stories/spare/ file.
-    if: github.event.schedule == '7 14 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check)
+    if: github.event.schedule == '7 14 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check && !inputs.reel_now)
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -159,7 +164,7 @@ jobs:
   feed:
     # 7:47 PM ET. Only when Claude bots are down and no feed post went up today:
     # posts feed/queue/<date>.jpg (Marketing Bot memory), else feed/spare/, else recycles an old flyer. Max 1 feed post a day.
-    if: github.event.schedule == '47 0 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check)
+    if: github.event.schedule == '47 0 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check && !inputs.reel_now)
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -170,6 +175,21 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER: "17841411554764624"
         run: python3 .github/scripts/offline_poster.py feed
+
+  reel:
+    # 12:37 PM ET every day: posts reels/queue/<date>/reel.mp4 (Marketing Bot plan) as a Reel.
+    # Runs whether Claude is up or down. Max 1 Reel a day.
+    if: github.event.schedule == '37 17 * * *' || (github.event_name == 'workflow_dispatch' && inputs.reel_now)
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post today's Reel
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER: "17841411554764624"
+        run: python3 .github/scripts/offline_poster.py reel
 
   ig-check:
     # Manual, read-only: confirms IG_TOKEN reaches @ccswebsitesli. Posts nothing.

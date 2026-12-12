@@ -169,10 +169,81 @@ def check():
         print("Publishing limit check skipped:", e)
 
 
+def reels_posted_today():
+    today = dt.datetime.now(NY).date()
+    for m in get(f"{GRAPH}/{IG_USER}/media?fields=timestamp,media_product_type&limit=10&access_token={TOKEN}").get("data", []):
+        ts = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(NY)
+        if ts.date() == today and m.get("media_product_type") == "REELS":
+            return True
+    return False
+
+
+def pick_reel():
+    today = dt.datetime.now(NY).date()
+    f = f"reels/queue/{today.isoformat()}"
+    if os.path.isfile(f + "/reel.mp4"):
+        return f, False
+    if os.path.isdir("reels/spare"):
+        for n in sorted(os.listdir("reels/spare")):
+            if os.path.isfile(f"reels/spare/{n}/reel.mp4"):
+                return f"reels/spare/{n}", False
+    cutoff = (today - dt.timedelta(days=30)).isoformat()
+    old = sorted(p for p in glob.glob("posted/*-reel-*") if os.path.isfile(p + "/reel.mp4") and os.path.basename(p)[:10] < cutoff)
+    return (old[0], True) if old else (None, False)
+
+
+def post_reel():
+    """Daily Reel. Runs every day (Claude up or down) - Reels only come from here."""
+    if reels_posted_today():
+        print("A Reel already went up today - skipping"); return
+    f, recycled = pick_reel()
+    if not f:
+        print("No Reel ready - skipping"); return
+    raw = f"https://raw.githubusercontent.com/{REPO}/main/"
+    caption = open(f + "/caption.txt").read().strip()
+    params = {"media_type": "REELS", "video_url": raw + f + "/reel.mp4", "caption": caption + CAPTION_END,
+              "share_to_feed": "true", "access_token": TOKEN}
+    if os.path.exists(f + "/cover.jpg"):
+        params["cover_url"] = raw + f + "/cover.jpg"
+    cid = post(f"{GRAPH}/{IG_USER}/media", params).get("id")
+    if not cid:
+        print("Reel create failed"); sys.exit(1)
+    for _ in range(40):  # wait up to ~10 min for Instagram to process the video
+        st = get(f"{GRAPH}/{cid}?fields=status_code,status&access_token={TOKEN}")
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") == "ERROR":
+            print("Reel processing error:", st.get("status")); sys.exit(1)
+        time.sleep(15)
+    done = post(f"{GRAPH}/{IG_USER}/media_publish", {"creation_id": cid, "access_token": TOKEN})
+    if not done.get("id"):
+        print("Reel publish failed:", done); sys.exit(1)
+    stamp = dt.datetime.now(NY).date().isoformat()
+    dest = f"posted/{stamp}-reel-{os.path.basename(f) if recycled is False else os.path.basename(f)[16:]}"
+    subprocess.run(["git", "config", "user.name", "ccs-backup-runner"], check=True)
+    subprocess.run(["git", "config", "user.email", "support@customcraftedsites.org"], check=True)
+    subprocess.run(["git", "mv", f, dest], check=True)
+    mem = load_memory()
+    mem.append({"date": stamp, "kind": "reel", "file": dest, "media_id": done["id"],
+                "by": "offline-jarvis", "recycled": recycled, "caption": caption[:300]})
+    json.dump(mem[-400:], open(MEMORY, "w"), indent=1)
+    subprocess.run(["git", "add", MEMORY], check=True)
+    subprocess.run(["git", "commit", "-m", f"Offline Jarvis: reel {stamp}"], check=True)
+    subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
+    subprocess.run(["git", "push"], check=True)
+    print(f"Posted Reel: {f} -> media {done['id']}")
+
+
 def main():
     kind = sys.argv[1]
     if kind == "check":
         check(); return
+    if kind == "reel":
+        if not TOKEN:
+            print("No IG_TOKEN set - skipping"); return
+        if os.path.exists("STOP"):
+            print("STOP file present - skipping"); return
+        post_reel(); return
     if not TOKEN:
         print("No IG_TOKEN set - skipping"); return
     if os.path.exists("STOP"):

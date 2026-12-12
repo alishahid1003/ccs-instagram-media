@@ -8,6 +8,7 @@ Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus 
 - `queue/YYYY-MM-DD.jpg` — a 1080×1920 Story to post on that date (9:07 AM ET).
 - `stories/spare/` and `feed/spare/` — ready-to-post backup Story and feed flyers (Free demo · free business audit CTA). The offline poster uses them only when Claude bots are down.
 - `feed/queue/YYYY-MM-DD.jpg` + `.txt` — the Marketing Bot's feed plan (its memory), kept 30+ days ahead. Claude bots and Offline Jarvis post today's file.
+- `reels/queue/YYYY-MM-DD/` (reel.mp4 + cover.jpg + caption.txt) — daily Reel, posted 12:37 PM ET by Offline Jarvis every day.
 - `content-memory.json` — log of every post (date, kind, file, caption). Read it before planning; append when you post.
 - `feed/YYYY-MM-DD*` — feed images posted by Claude bots (hosted here for Windsor).
 - `posted/` — files already posted.
@@ -16,5 +17,5 @@ Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus 
 
 ## Rules
 - This repo is PUBLIC. Put only finished, ready-to-post images here. No passwords, keys, tokens, client data, or business plans. Secrets go in GitHub Actions secrets only.
-- One Story and one feed post per day at most. Never queue a date that already has a Story scheduled elsewhere.
+- Daily rhythm (Ali bin Shahid approved Dec 12, 2026): 1 Story (9 AM) + 1 Reel (12:37 PM) + 1 feed post (7:47 PM). No more than that per day. Never queue a date that already has a Story scheduled elsewhere.
 - Never spend money, DM, comment, or change the website from here.

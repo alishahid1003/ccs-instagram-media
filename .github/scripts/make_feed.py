@@ -64,11 +64,64 @@ def render_carousel(item, folder):
     open(f"{folder}/caption.txt", "w").write(item["caption"])
 
 
+def render_reel_frame(i, n, slide, path):
+    """Vertical Reel frame (1080x1920). Frame 1 = hook, last = CTA."""
+    im = Image.new("RGB", (1080, 1920), BG); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((80, 120, 150, 190), 14, fill=LIME)
+    d.line((100, 170, 130, 140), fill=BG, width=8); d.line((108, 140, 130, 140), fill=BG, width=8); d.line((130, 140, 130, 162), fill=BG, width=8)
+    d.text((172, 132), "Custom Crafted Sites", font=font("Inter-SemiBold.otf", 38), fill=WHITE)
+    hf = font("InterDisplay-Bold.otf", 112 if i == 1 else 96)
+    lines = wrap(d, slide["head"], hf, 920)
+    sub = wrap(d, slide.get("sub", ""), font("Inter-Regular.otf", 48), 920)
+    h = len(lines) * (124 if i == 1 else 108) + 40 + len(sub) * 66
+    y = max(320, (1920 - h) // 2 - 80)
+    for l in lines: d.text((80, y), l, font=hf, fill=LIME if i == 1 else WHITE); y += (124 if i == 1 else 108)
+    y += 40
+    for l in sub: d.text((80, y), l, font=font("Inter-Regular.otf", 48), fill=GREY); y += 66
+    if i == n:
+        d.rounded_rectangle((80, 1500, 1000, 1670), 28, fill=LIME)
+        d.text((120, 1530), "Free demo + free business audit", font=font("Inter-Bold.otf", 46), fill=BG)
+        d.text((120, 1596), "customcraftedsites.org/book", font=font("Inter-SemiBold.otf", 38), fill=BG)
+    d.text((80, 1740), "(516) 288-5999  ·  Nassau + Suffolk", font=font("Inter-Regular.otf", 34), fill=GREY)
+    im.save(path, quality=92)
+
+
+def render_reel(item, folder, secs=2.6):
+    """item = {reel:[{head,sub},...], caption}. Writes folder/reel.mp4 (1080x1920, H.264, silent AAC) + cover.jpg + caption.txt."""
+    import subprocess, tempfile
+    os.makedirs(folder, exist_ok=True)
+    frames = item["reel"]; n = len(frames)
+    tmp = tempfile.mkdtemp()
+    for i, s in enumerate(frames, 1):
+        render_reel_frame(i, n, s, f"{tmp}/f{i}.jpg")
+    fade = 0.35
+    args = ["ffmpeg", "-y", "-loglevel", "error"]
+    for i in range(1, n + 1):
+        args += ["-loop", "1", "-t", str(secs + (1.2 if i == n else 0)), "-i", f"{tmp}/f{i}.jpg"]
+    args += ["-f", "lavfi", "-t", "60", "-i", "anullsrc=r=44100:cl=stereo"]
+    chain = ""; last = "[0:v]"; off = 0.0
+    for i in range(1, n):
+        off += secs - fade
+        out = f"[v{i}]"
+        chain += f"{last}[{i}:v]xfade=transition=fade:duration={fade}:offset={off:.2f}{out};"
+        last = out
+    chain += f"{last}format=yuv420p,fps=30[vout]"
+    args += ["-filter_complex", chain, "-map", "[vout]", "-map", f"{n}:a", "-shortest",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-c:a", "aac", "-b:a", "64k",
+             "-movflags", "+faststart", f"{folder}/reel.mp4"]
+    subprocess.run(args, check=True)
+    import shutil; shutil.copy(f"{tmp}/f1.jpg", f"{folder}/cover.jpg")
+    open(f"{folder}/caption.txt", "w").write(item["caption"])
+
+
 if __name__=="__main__":
     items=json.load(open(sys.argv[1])); start=dt.date.fromisoformat(sys.argv[2])
     os.makedirs(f"{REPO}/feed/queue",exist_ok=True)
     for i,it in enumerate(items):
         day=(start+dt.timedelta(days=i)).isoformat()
+        if it.get("reel"):
+            render_reel(it,f"{REPO}/feed/queue/{day}")
+            continue
         if it.get("slides"):
             render_carousel(it,f"{REPO}/feed/queue/{day}")
             continue
