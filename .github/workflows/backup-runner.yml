@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "*/30 * * * *"   # website watch
     - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
+    - cron: "47 0 * * *"     # daily feed check, 7:47 PM ET
     - cron: "41 * * * *"     # Claude watch, every hour
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
     - cron: "47 * * * *"     # Backup Report check every hour (emails only when Claude is down)
@@ -137,38 +138,34 @@ jobs:
         run: python3 .github/scripts/backup_report.py
 
   story:
-    # Posts ONLY a file named for today's date (queue/YYYY-MM-DD.jpg).
-    # Claude bots put a file there only for days with no Story already scheduled.
+    # 9:07 AM ET. Only when Claude bots are down (heartbeat > 6 h old) and no Story
+    # went up today: posts queue/YYYY-MM-DD.jpg, else the next stories/spare/ file.
     if: github.event.schedule == '7 14 * * *' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Post today's Story
+      - name: Post today's Story (offline backup)
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER: "17841411554764624"
-        run: |
-          if [ -z "$IG_TOKEN" ]; then echo "No IG_TOKEN set - skipping"; exit 0; fi
-          if [ -f STOP ]; then echo "STOP file present - skipping"; exit 0; fi
-          today=$(TZ=America/New_York date +%F)
-          f="queue/$today.jpg"
-          if [ ! -f "$f" ]; then echo "No Story queued for $today"; exit 0; fi
-          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
-          id=$(curl -s -X POST "https://graph.facebook.com/v21.0/$IG_USER/media" \
-                 -d media_type=STORIES --data-urlencode image_url="$url" \
-                 -d access_token="$IG_TOKEN" | jq -r .id)
-          if [ -z "$id" ] || [ "$id" = "null" ]; then echo "Create failed"; exit 1; fi
-          sleep 20
-          curl -s -X POST "https://graph.facebook.com/v21.0/$IG_USER/media_publish" \
-               -d creation_id="$id" -d access_token="$IG_TOKEN" > out.json
-          jq -e .id out.json > /dev/null || { cat out.json; exit 1; }
-          git config user.name "ccs-backup-runner"
-          git config user.email "support@customcraftedsites.org"
-          git mv "$f" "posted/$today.jpg"
-          git commit -m "Posted Story $today"
-          git push
+        run: python3 .github/scripts/offline_poster.py story
+
+  feed:
+    # 7:47 PM ET. Only when Claude bots are down and no feed post went up today:
+    # posts the next feed/spare/ flyer with a caption. Max 1 feed post a day.
+    if: github.event.schedule == '47 0 * * *' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post a feed flyer (offline backup)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER: "17841411554764624"
+        run: python3 .github/scripts/offline_poster.py feed
 
   access-review:
     # Quarterly reminder (Mar/Jun/Sep/Dec 6). Opens an issue = GitHub emails Ali.

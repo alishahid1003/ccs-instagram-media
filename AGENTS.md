@@ -6,11 +6,13 @@ Any AI agent the owner connects to this GitHub account may work in this repo.
 ## What this repo is
 Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus a free backup runner.
 - `queue/YYYY-MM-DD.jpg` — a 1080×1920 Story to post on that date (9:07 AM ET).
-- `posted/` — Stories already posted.
-- `.github/workflows/backup-runner.yml` — website watch every 30 min + daily Story post.
+- `stories/spare/` and `feed/spare/` — ready-to-post backup Story and feed flyers (Free demo · free business audit CTA). The offline poster uses them only when Claude bots are down.
+- `feed/YYYY-MM-DD*` — feed images posted by Claude bots (hosted here for Windsor).
+- `posted/` — files already posted.
+- `.github/workflows/backup-runner.yml` — website watch every 30 min + offline Story (9:07 AM ET) and feed (7:47 PM ET) posting via .github/scripts/offline_poster.py — only when heartbeat.json is over 6 h old and nothing of that kind went up today.
 - `STOP` file at the root pauses all posting.
 
 ## Rules
 - This repo is PUBLIC. Put only finished, ready-to-post images here. No passwords, keys, tokens, client data, or business plans. Secrets go in GitHub Actions secrets only.
-- One Story per day at most. Never queue a date that already has a Story scheduled elsewhere.
+- One Story and one feed post per day at most. Never queue a date that already has a Story scheduled elsewhere.
 - Never spend money, DM, comment, or change the website from here.
