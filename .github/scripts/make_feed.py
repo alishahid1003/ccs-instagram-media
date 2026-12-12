@@ -112,6 +112,11 @@ def render_reel(item, folder, secs=2.6):
     subprocess.run(args, check=True)
     import shutil; shutil.copy(f"{tmp}/f1.jpg", f"{folder}/cover.jpg")
     open(f"{folder}/caption.txt", "w").write(item["caption"])
+    try:  # every Reel gets an original beat (never silent, no copyrighted music)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import make_music; make_music.add_music(folder)
+    except Exception as e:
+        print("music skipped:", e)
 
 
 if __name__=="__main__":

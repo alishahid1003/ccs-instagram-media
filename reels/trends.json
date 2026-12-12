@@ -1,0 +1,6 @@
+{
+  "updated": "2026-12-12",
+  "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
+  "styles": ["pop", "house", "afro", "trap", "lofi"],
+  "bpm": {}
+}

@@ -38,8 +38,8 @@ IG_USER = "me" if IG_LOGIN else os.environ.get("IG_USER", "17841411554764624")
 REPO = os.environ.get("GITHUB_REPOSITORY", "alishahid1003/ccs-instagram-media")
 NY = ZoneInfo("America/New_York")
 MEMORY = "content-memory.json"
-CAPTION_END = ("\n\nFree demo · Free business consultation · Book a free business audit → "
-               "customcraftedsites.org/book · (516) 288-5999 · @ccswebsitesli\n\n"
+CAPTION_END = ("\n\n🔗 Tap the link in our bio · Free demo · Free business consultation · Book a free business audit → "
+               "https://customcraftedsites.org/book · (516) 288-5999 · @ccswebsitesli\n\n"
                "#LongIslandBusiness #SmallBusiness #NassauCounty #SuffolkCounty #ShopLocal")
 CAPTIONS = {
     "spare-1": "Myth: a Facebook page is enough. Fact: when people search for a business, they look at Google, Apple Maps and a real website. We set up all of it for Long Island businesses, done for you.",
