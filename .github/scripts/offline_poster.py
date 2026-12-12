@@ -108,6 +108,8 @@ def holiday_ok(name, today):
 def pick_file(kind):
     """Returns (path, recycled?)."""
     today = dt.datetime.now(NY).date()
+    if kind == "feed" and os.path.isdir(f"feed/queue/{today.isoformat()}"):
+        return f"feed/queue/{today.isoformat()}", False  # carousel ("slides") folder
     dated = f"queue/{today.isoformat()}.jpg" if kind == "story" else f"feed/queue/{today.isoformat()}.jpg"
     if os.path.exists(dated):
         return dated, False
@@ -124,6 +126,8 @@ def pick_file(kind):
 
 
 def caption_for(f):
+    if os.path.isdir(f):
+        return open(os.path.join(f, "caption.txt")).read().strip()
     txt = os.path.splitext(f)[0] + ".txt"
     if os.path.exists(txt):
         return open(txt).read().strip()
@@ -158,14 +162,24 @@ def main():
     f, recycled = pick_file(kind)
     if not f:
         print(f"No {kind} file ready - skipping"); return
-    url = f"https://raw.githubusercontent.com/{REPO}/main/{f}"
-    params = {"image_url": url, "access_token": TOKEN}
+    raw = f"https://raw.githubusercontent.com/{REPO}/main/"
     caption = ""
     if kind == "story":
-        params["media_type"] = "STORIES"
+        params = {"image_url": raw + f, "media_type": "STORIES", "access_token": TOKEN}
+    elif os.path.isdir(f):
+        # Carousel ("slides"): one child container per slide, then the carousel.
+        slides = sorted((n for n in os.listdir(f) if n.endswith(".jpg")), key=lambda n: int("".join(c for c in n if c.isdigit()) or 0))[:10]
+        kids = []
+        for n in slides:
+            c = post(f"{GRAPH}/{IG_USER}/media", {"image_url": raw + f + "/" + n, "is_carousel_item": "true", "access_token": TOKEN})
+            if not c.get("id"):
+                print("Slide failed:", c); sys.exit(1)
+            kids.append(c["id"])
+        caption = caption_for(f)
+        params = {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption + CAPTION_END, "access_token": TOKEN}
     else:
         caption = caption_for(f)
-        params["caption"] = caption + CAPTION_END
+        params = {"image_url": raw + f, "caption": caption + CAPTION_END, "access_token": TOKEN}
     created = post(f"{GRAPH}/{IG_USER}/media", params)
     cid = created.get("id")
     if not cid:
@@ -180,11 +194,13 @@ def main():
         base = base[11:]  # drop the old date
         base = base.split(f"{kind}-", 1)[-1]
     dest = f"posted/{stamp}-{kind}-{base}"
+    if os.path.isdir(f):
+        dest = f"posted/{stamp}-{kind}-carousel"
     subprocess.run(["git", "config", "user.name", "ccs-backup-runner"], check=True)
     subprocess.run(["git", "config", "user.email", "support@customcraftedsites.org"], check=True)
     subprocess.run(["git", "mv", f, dest], check=True)
     txt = os.path.splitext(f)[0] + ".txt"
-    if os.path.exists(txt):
+    if not os.path.isdir(dest) and os.path.exists(txt):
         subprocess.run(["git", "mv", txt, os.path.splitext(dest)[0] + ".txt"], check=True)
     mem = load_memory()
     mem.append({"date": stamp, "kind": kind, "file": dest, "media_id": done["id"],
