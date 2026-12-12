@@ -154,7 +154,7 @@ jobs:
 
   feed:
     # 7:47 PM ET. Only when Claude bots are down and no feed post went up today:
-    # posts the next feed/spare/ flyer with a caption. Max 1 feed post a day.
+    # posts feed/queue/<date>.jpg (Marketing Bot memory), else feed/spare/, else recycles an old flyer. Max 1 feed post a day.
     if: github.event.schedule == '47 0 * * *' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write

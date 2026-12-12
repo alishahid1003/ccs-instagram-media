@@ -7,9 +7,11 @@ Any AI agent the owner connects to this GitHub account may work in this repo.
 Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus a free backup runner.
 - `queue/YYYY-MM-DD.jpg` — a 1080×1920 Story to post on that date (9:07 AM ET).
 - `stories/spare/` and `feed/spare/` — ready-to-post backup Story and feed flyers (Free demo · free business audit CTA). The offline poster uses them only when Claude bots are down.
+- `feed/queue/YYYY-MM-DD.jpg` + `.txt` — the Marketing Bot's feed plan (its memory), kept 30+ days ahead. Claude bots and Offline Jarvis post today's file.
+- `content-memory.json` — log of every post (date, kind, file, caption). Read it before planning; append when you post.
 - `feed/YYYY-MM-DD*` — feed images posted by Claude bots (hosted here for Windsor).
 - `posted/` — files already posted.
-- `.github/workflows/backup-runner.yml` — website watch every 30 min + offline Story (9:07 AM ET) and feed (7:47 PM ET) posting via .github/scripts/offline_poster.py — only when heartbeat.json is over 6 h old and nothing of that kind went up today.
+- `.github/workflows/backup-runner.yml` — website watch every 30 min + offline Story (9:07 AM ET) and feed (7:47 PM ET) posting via .github/scripts/offline_poster.py ("Offline Jarvis"; never runs out — queue → spare → recycle) — only when heartbeat.json is over 6 h old and nothing of that kind went up today.
 - `STOP` file at the root pauses all posting.
 
 ## Rules
