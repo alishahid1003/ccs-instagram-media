@@ -16,6 +16,10 @@ on:
         description: "Send the Backup Report now even if Claude is fine (test)"
         type: boolean
         default: false
+      ig_check:
+        description: "Only test the Instagram key (read-only, posts nothing)"
+        type: boolean
+        default: false
 # Least privilege: read-only by default; each job asks only for what it needs.
 permissions:
   contents: read
@@ -140,7 +144,7 @@ jobs:
   story:
     # 9:07 AM ET. Only when Claude bots are down (heartbeat > 6 h old) and no Story
     # went up today: posts queue/YYYY-MM-DD.jpg, else the next stories/spare/ file.
-    if: github.event.schedule == '7 14 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '7 14 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check)
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -155,7 +159,7 @@ jobs:
   feed:
     # 7:47 PM ET. Only when Claude bots are down and no feed post went up today:
     # posts feed/queue/<date>.jpg (Marketing Bot memory), else feed/spare/, else recycles an old flyer. Max 1 feed post a day.
-    if: github.event.schedule == '47 0 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '47 0 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check)
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -166,6 +170,18 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER: "17841411554764624"
         run: python3 .github/scripts/offline_poster.py feed
+
+  ig-check:
+    # Manual, read-only: confirms IG_TOKEN reaches @ccswebsitesli. Posts nothing.
+    if: github.event_name == 'workflow_dispatch' && inputs.ig_check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the Instagram key (read-only)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER: "17841411554764624"
+        run: python3 .github/scripts/offline_poster.py check
 
   access-review:
     # Quarterly reminder (Mar/Jun/Sep/Dec 6). Opens an issue = GitHub emails Ali.

@@ -28,6 +28,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 from zoneinfo import ZoneInfo
 
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
@@ -148,8 +149,30 @@ def load_memory():
         return []
 
 
+def check():
+    """Read-only test: confirms the key reaches the right Instagram account. Posts nothing."""
+    if not TOKEN:
+        print("CHECK FAILED: no IG_TOKEN set"); sys.exit(1)
+    kind = "Instagram Login" if IG_LOGIN else "Facebook/system-user"
+    try:
+        me = get(f"{GRAPH}/{IG_USER}?fields=id,username,media_count&access_token={TOKEN}")
+    except urllib.error.HTTPError as e:
+        print("CHECK FAILED:", e.code, e.read().decode()[:300]); sys.exit(1)
+    print(f"Key type: {kind}")
+    print(f"CHECK OK: @{me.get('username')} (id {me.get('id')}), {me.get('media_count')} posts")
+    if me.get("username") != "ccswebsitesli":
+        print("WARNING: this is not @ccswebsitesli"); sys.exit(1)
+    try:
+        lim = get(f"{GRAPH}/{IG_USER}/content_publishing_limit?fields=quota_usage,config&access_token={TOKEN}")
+        print("Publishing limit:", lim.get("data"))
+    except Exception as e:
+        print("Publishing limit check skipped:", e)
+
+
 def main():
     kind = sys.argv[1]
+    if kind == "check":
+        check(); return
     if not TOKEN:
         print("No IG_TOKEN set - skipping"); return
     if os.path.exists("STOP"):
