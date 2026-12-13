@@ -1,6 +1,14 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
-  "styles": ["pop", "house", "afro", "trap", "lofi"],
-  "bpm": {}
+  "styles": ["house", "pop", "house", "trap", "lofi"],
+  "bpm": {"house": 126, "pop": 112, "trap": 140, "lofi": 84},
+  "notes": [
+    "Holiday/club energy leads trending audio this week (festive pop + club-mix house) -> house weighted x2, pop next.",
+    "'My [phone] sounded weird this morning...' puzzled-look hook, then the beat drops on the reveal (5-10 s).",
+    "'Please stop asking ___' playful job-flex hook with on-screen text over a work clip.",
+    "'Where did all your ___ go?' retrace-the-steps question hook (8-12 s).",
+    "'What languages do you speak?' quick-answer reveal format; and Wrapped-style recap carousels for year-end.",
+    "Unpolished, one-idea Reels with bold text upper-middle still win; no real people, brands or copyrighted characters."
+  ]
 }

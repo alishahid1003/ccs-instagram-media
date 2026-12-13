@@ -24,5 +24,23 @@
   "by": "claude-bot",
   "recycled": false,
   "caption": "Dec 12 Story (live, 9 AM)"
+ },
+ {
+  "date": "2026-12-13",
+  "kind": "story",
+  "file": "(posted 9:00 AM by Story Autopilot; file not hosted here)",
+  "media_id": "17873469909658070",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Dec 13 Story: Live in 24-48 hours."
+ },
+ {
+  "date": "2026-12-13",
+  "kind": "feed",
+  "file": "(carousel posted 12:41 PM ET by a Claude bot; file not hosted here)",
+  "media_id": "18059365952592603",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Free business audit for Long Island businesses. Before a customer calls, they check 4 things."
  }
 ]
