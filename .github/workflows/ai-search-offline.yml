@@ -1,0 +1,65 @@
+name: Offline Jarvis - AI Search Watch
+
+# Keeps customcraftedsites.org visible to AI search (ChatGPT search, Copilot,
+# Bing, Perplexity, Google AI) even when Claude or the Mac is down.
+# Approved by Ali bin Shahid, Dec 13, 2026.
+# Read-only on the website: it never changes the site. It only:
+#   1) checks that llms.txt, robots.txt, sitemap.xml and the key pages are up,
+#   2) pings IndexNow with every page in the sitemap (tells search engines to re-read them),
+#   3) opens an "AI SEARCH WATCH" issue (which emails Ali) if something is broken.
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # daily, 6:23 AM ET
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ai-search:
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://customcraftedsites.org
+      # IndexNow key. Public by design: the same value is served at $SITE/<key>.txt
+      INDEXNOW_KEY: b6d7098fff965d1c7f1ef339bf400c67
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check AI-readiness
+        id: check
+        run: |
+          problem=""
+          for p in /llms.txt /robots.txt /sitemap.xml / /ai-assistant /$INDEXNOW_KEY.txt; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -L "$SITE$p")
+            [ "$code" = "200" ] || problem="$problem $p=$code"
+          done
+          robots=$(curl -s "$SITE/robots.txt")
+          for bot in OAI-SearchBot ChatGPT-User PerplexityBot ClaudeBot Bingbot Google-Extended Applebot-Extended; do
+            echo "$robots" | grep -q "User-agent: $bot" || problem="$problem robots-missing-$bot"
+          done
+          if curl -s "$SITE/" | grep -qi 'name="robots"[^>]*noindex'; then problem="$problem homepage-noindex"; fi
+          echo "problem=$problem" >> "$GITHUB_OUTPUT"
+          echo "Problems:${problem:- none}"
+
+      - name: Ping IndexNow with every sitemap page
+        run: |
+          urls=$(curl -s "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<\/*loc>//g')
+          urls="$urls
+          $SITE/llms.txt"
+          json=$(printf '%s\n' $urls | python3 -c 'import sys,json,os;u=[l.strip() for l in sys.stdin if l.strip()];print(json.dumps({"host":"customcraftedsites.org","key":os.environ["INDEXNOW_KEY"],"keyLocation":os.environ["SITE"]+"/"+os.environ["INDEXNOW_KEY"]+".txt","urlList":u}))')
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" -H "Content-Type: application/json; charset=utf-8" -d "$json")
+          echo "IndexNow answered $code"
+
+      - name: Alert Ali if broken (opens an issue = email)
+        run: |
+          problem="${{ steps.check.outputs.problem }}"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "AI SEARCH WATCH in:title" --state open --json number -q '.[0].number')
+          if [ -n "$problem" ]; then
+            if [ -z "$open" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" -t "AI SEARCH WATCH:$problem" -b "Checked $(date -u). Offline Jarvis found a problem that can hide the site from AI search. Nothing was changed. Fix it in a live chat (Ali bin Shahid approval)."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "All AI-search checks pass again ($(date -u))."
+          fi

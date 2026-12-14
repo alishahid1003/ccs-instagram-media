@@ -13,6 +13,7 @@ Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus 
 - `feed/YYYY-MM-DD*` — feed images posted by Claude bots (hosted here for Windsor).
 - `posted/` — files already posted.
 - `.github/workflows/backup-runner.yml` — website watch every 30 min + offline Story (9:07 AM ET) and feed (7:47 PM ET) posting via .github/scripts/offline_poster.py ("Offline Jarvis"; never runs out — queue → spare → recycle) — only when heartbeat.json is over 6 h old and nothing of that kind went up today.
+- `.github/workflows/ai-search-offline.yml` — "Offline Jarvis - AI Search Watch": daily 6:23 AM ET, checks llms.txt/robots.txt/sitemap/key pages, pings IndexNow with every sitemap page, opens an "AI SEARCH WATCH" issue if broken. Read-only on the website (Ali bin Shahid approved Dec 13, 2026).
 - `STOP` file at the root pauses all posting.
 
 ## Rules
