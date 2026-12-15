@@ -1,0 +1,7 @@
+# Monthly check that the one outside action we use (pinned to an exact version) is up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
