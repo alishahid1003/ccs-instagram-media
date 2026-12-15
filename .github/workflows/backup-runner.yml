@@ -46,11 +46,11 @@ jobs:
             sleep 20
           done
           echo "Website status: $code"
-          if [ "$code" != "200" ]; then
-            open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "SITE DOWN in:title" --state open --json number -q length)
-            if [ "$open" = "0" ]; then
-              gh issue create -R "$GITHUB_REPOSITORY" -t "SITE DOWN: customcraftedsites.org ($code)" -b "Checked $(date -u). Backup Runner."
-            fi
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title -q '[.[] | select(.title | startswith("SITE DOWN"))][0].number // empty')
+          if [ "$code" != "200" ] && [ -z "$open" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" -t "SITE DOWN: customcraftedsites.org ($code)" -b "Checked $(date -u). Backup Runner."
+          elif [ "$code" = "200" ] && [ -n "$open" ]; then
+            gh issue close "$open" -R "$GITHUB_REPOSITORY" -c "The website is back up ($(date -u))."
           fi
 
   claude-watch:

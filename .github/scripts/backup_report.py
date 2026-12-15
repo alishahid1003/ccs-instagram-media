@@ -117,8 +117,9 @@ if reasons and not force:
     if f"[report {slot}]" in (issue["body"] or ""):
         print("Outage report already sent for this slot.")
         raise SystemExit(0)
-if not reasons:
-    reasons.append("Test run (started by hand)")
+test_run = not reasons
+if test_run:
+    reasons.append("Test run (monthly or started by hand)")
 print("Backup report needed.")  # no details in the public log
 
 # 2) Website
@@ -144,7 +145,7 @@ if key:
 today = now_et.date().isoformat()
 if os.path.exists("STOP"):
     story = "Paused (STOP file is in the repo)"
-elif os.path.exists(f"posted/{today}.jpg"):
+elif os.path.isdir("posted") and any(n.startswith(f"{today}-story") for n in os.listdir("posted")):
     story = "Backup Story posted today"
 elif os.path.exists(f"queue/{today}.jpg"):
     story = "Backup Story queued for today (posts 9:07 AM if IG_TOKEN is set)"
@@ -185,7 +186,7 @@ if user and pw:
 
 when = now_et.strftime("%a %b %-d, %-I:%M %p ET")
 body = f"""Jarvis Backup Report — {when}
-(Sent by GitHub because Claude is down. Nothing was changed.)
+({'This is only a test. Claude is fine.' if test_run else 'Sent by GitHub because Claude is down.'} Nothing was changed.)
 
 WHY THIS CAME
 {chr(10).join('- ' + r for r in reasons)}
@@ -219,7 +220,7 @@ WHAT TO DO
 
 if user and pw:
     m = MIMEText(body)
-    m["Subject"] = f"Jarvis Backup Report — Claude is down — {when}"
+    m["Subject"] = f"Jarvis Backup Report — {'TEST, nothing is wrong' if test_run else 'Claude is down'} — {when}"
     m["From"] = user
     m["To"] = user
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
