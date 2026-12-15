@@ -12,7 +12,10 @@ So it never runs out: 365 days a year.
 Every post is logged in content-memory.json (date, kind, file, caption) so the
 Marketing Bot knows what already went up and doesn't repeat it too soon.
 
-Usage: python3 offline_poster.py story|feed
+Usage: python3 offline_poster.py story|feed|reel|check|catchup
+catchup = run on every GitHub run. GitHub skips many scheduled runs, so each run
+posts whatever is due today and not up yet (Ali bin Shahid approved Dec 14, 2026).
+Still max 1 Story + 1 Reel + 1 feed post a day: Instagram itself is asked first.
 Needs secret IG_TOKEN. Two kinds work:
   - Instagram Login token (starts with IGAA): uses graph.instagram.com, refreshed
     automatically every run so it doesn't expire while this keeps running.
@@ -94,7 +97,7 @@ def already_posted_today(kind):
                      if m.get("media_product_type") == "STORY"]
     else:
         items = [m for m in get(f"{GRAPH}/{IG_USER}/media?fields=timestamp,media_product_type&limit=10&access_token={TOKEN}").get("data", [])
-                 if m.get("media_product_type") != "STORY"]
+                 if m.get("media_product_type") not in ("STORY", "REELS")]  # a Reel is not the day's feed post
     for m in items:
         ts = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(NY)
         if ts.date() == today:
@@ -234,8 +237,63 @@ def post_reel():
     print(f"Posted Reel: {f} -> media {done['id']}")
 
 
+# Earliest and latest New York time each kind may go up.
+WINDOWS = {"story": ((9, 7), (21, 0)), "reel": ((12, 37), (23, 0)), "feed": ((19, 47), (23, 30))}
+
+
+def due(kind, now=None):
+    now = now or dt.datetime.now(NY)
+    start, end = WINDOWS[kind]
+    return start <= (now.hour, now.minute) < end
+
+
+def safe_error(e):
+    text = f"{type(e).__name__}: {e}"
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            text += " - " + json.loads(e.read())["error"]["message"]
+        except Exception:
+            pass
+    return (text.replace(TOKEN, "***") if TOKEN else text)[:300]
+
+
+def report_problem(kind, text):
+    """One open issue at a time (GitHub emails Ali once), not one failed run per try."""
+    title = f"POSTING PROBLEM: {kind}"
+    try:
+        out = subprocess.run(["gh", "issue", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", "title"],
+                             capture_output=True, text=True, timeout=60, check=True).stdout
+        if any(i["title"] == title for i in json.loads(out)):
+            return
+        subprocess.run(["gh", "issue", "create", "-R", REPO, "-t", title, "-b",
+                        f"Offline Jarvis could not post today's {kind}: {text}\n\nIt tries again on every run. Close this once posts work."],
+                       timeout=60, check=True)
+    except Exception as e:
+        print("Could not open an issue:", type(e).__name__)
+
+
+def catchup():
+    for kind in ("story", "reel", "feed"):
+        if not due(kind):
+            print(f"{kind}: not due now"); continue
+        try:
+            run(kind)
+        except (Exception, SystemExit) as e:
+            if isinstance(e, SystemExit) and not e.code:
+                continue
+            text = safe_error(e)
+            print(f"{kind}: problem - {text}")
+            report_problem(kind, text)
+
+
 def main():
-    kind = sys.argv[1]
+    if sys.argv[1] == "catchup":
+        catchup()
+    else:
+        run(sys.argv[1])
+
+
+def run(kind):
     if kind == "check":
         check(); return
     if kind == "reel":

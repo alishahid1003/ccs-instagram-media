@@ -2,15 +2,16 @@ name: CCS Backup Runner
 # Runs on GitHub's servers. Needs no Claude and no Mac.
 on:
   schedule:
-    - cron: "*/30 * * * *"   # website watch
-    - cron: "7 14 * * *"     # daily Story check, 9:07 AM ET
-    - cron: "47 0 * * *"     # daily feed check, 7:47 PM ET
-    - cron: "37 17 * * *"    # daily Reel, 12:37 PM ET (always - Reels come from here)
-    - cron: "41 * * * *"     # Claude watch, every hour
+    # GitHub skips many scheduled runs (Dec 6-14: about 8 a day, gaps up to 12 h). So every
+    # run does ALL the watching and posts whatever is due and missing today.
+    - cron: "7,22,37,52 * * * *" # main tick
     - cron: "17 1,17,23 * * *" # Ads watch, 12:17 PM, 6:17 PM, 8:17 PM ET
-    - cron: "47 * * * *"     # Backup Report check every hour (emails only when Claude is down)
     - cron: "13 15 1 * *"    # Monthly backup test email, 1st of the month 10:13 AM ET (policy 8)
     - cron: "19 15 6 3,6,9,12 *" # Quarterly access review reminder (policy 2)
+  push:
+    # Claude's hourly Heartbeat also starts a run, so nothing waits on GitHub's schedule while Claude is up.
+    branches: [main]
+    paths: [heartbeat.json]
   workflow_dispatch:
     inputs:
       force_report:
@@ -30,7 +31,7 @@ permissions:
   contents: read
 jobs:
   site-watch:
-    if: github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '7,22,37,52 * * * *' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     permissions:
       issues: write
     runs-on: ubuntu-latest
@@ -39,7 +40,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 30 https://customcraftedsites.org || echo 000)
+          for try in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 30 https://customcraftedsites.org || true)
+            [ "$code" = "200" ] && break
+            sleep 20
+          done
           echo "Website status: $code"
           if [ "$code" != "200" ]; then
             open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "SITE DOWN in:title" --state open --json number -q length)
@@ -51,7 +56,7 @@ jobs:
   claude-watch:
     # Watches whether Claude's bots are still running (usage limit or outage).
     # Hourly Claude "Heartbeat" bot + Offline Mode write heartbeat.json. Stale >100 min = backup on.
-    if: github.event.schedule == '41 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '7,22,37,52 * * * *' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
       issues: write
@@ -81,7 +86,7 @@ jobs:
             *) if [ "$mins" -gt 100 ]; then problem="${problem:+$problem · }Claude bots have not checked in for $((mins/60))h $((mins%60))m (usage limit or outage)"; fi;;
           esac
           if [ "$limit" != "0" ]; then problem="${problem:+$problem · }Claude usage limit hit by $limit bot run(s)"; fi
-          open=$(gh issue list -R "$GITHUB_REPOSITORY" --search "CLAUDE WATCH in:title" --state open --json number -q '.[0].number')
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title -q '[.[] | select(.title | startswith("CLAUDE WATCH"))][0].number // empty')
           if [ -n "$problem" ]; then
             if [ -z "$open" ]; then
               gh issue create -R "$GITHUB_REPOSITORY" -t "CLAUDE WATCH: $problem" -b "Claude status page: $status. Checked $(date -u). Backup Runner keeps the website watch and queued Stories going. Fix: check Claude usage at claude.ai (Settings > Usage) or wait for the limit to reset."
@@ -130,7 +135,9 @@ jobs:
     # ad spend, Story, open alerts. READ ONLY. Private details go by email only,
     # never into this public repo's logs or issues.
     # Secrets (Ali adds): GMAIL_USER, GMAIL_APP_PASSWORD, WINDSOR_API_KEY (optional).
-    if: github.event.schedule == '47 * * * *' || github.event.schedule == '13 15 1 * *' || github.event_name == 'workflow_dispatch'
+    needs: claude-watch
+    if: ${{ !cancelled() && (github.event.schedule == '7,22,37,52 * * * *' || github.event_name == 'push' || github.event.schedule == '13 15 1 * *' || github.event_name == 'workflow_dispatch') }}
+    concurrency: backup-report
     permissions:
       contents: read
       issues: write
@@ -146,40 +153,32 @@ jobs:
           FORCE: ${{ github.event.inputs.force_report == 'true' || github.event.schedule == '13 15 1 * *' }}
         run: python3 .github/scripts/backup_report.py
 
-  story:
-    # 9:07 AM ET. Only when Claude bots are down (heartbeat > 6 h old) and no Story
-    # went up today: posts queue/YYYY-MM-DD.jpg, else the next stories/spare/ file.
-    if: github.event.schedule == '7 14 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check && !inputs.reel_now)
+  catch-up:
+    # Every run: posts what is due today and not up yet. Story from 9:07 AM and feed from 7:47 PM ET
+    # only when Claude bots are down (heartbeat > 6 h old); Reel from 12:37 PM ET every day.
+    # Asks Instagram first, so max 1 Story + 1 Reel + 1 feed post a day.
+    if: github.event.schedule == '7,22,37,52 * * * *' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check && !inputs.reel_now)
+    concurrency: instagram-posting
     permissions:
       contents: write
+      issues: write
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - name: Post today's Story (offline backup)
+        with:
+          ref: main
+      - name: Post anything missed today
         env:
+          GH_TOKEN: ${{ github.token }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER: "17841411554764624"
-        run: python3 .github/scripts/offline_poster.py story
-
-  feed:
-    # 7:47 PM ET. Only when Claude bots are down and no feed post went up today:
-    # posts feed/queue/<date>.jpg (Marketing Bot memory), else feed/spare/, else recycles an old flyer. Max 1 feed post a day.
-    if: github.event.schedule == '47 0 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.ig_check && !inputs.reel_now)
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Post a feed flyer (offline backup)
-        env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER: "17841411554764624"
-        run: python3 .github/scripts/offline_poster.py feed
+        run: python3 .github/scripts/offline_poster.py catchup
 
   reel:
-    # 12:37 PM ET every day: posts reels/queue/<date>/reel.mp4 (Marketing Bot plan) as a Reel.
-    # Runs whether Claude is up or down. Max 1 Reel a day.
-    if: github.event.schedule == '37 17 * * *' || (github.event_name == 'workflow_dispatch' && inputs.reel_now)
+    # By hand only (the daily Reel is posted by catch-up above). Max 1 Reel a day.
+    if: github.event_name == 'workflow_dispatch' && inputs.reel_now
+    concurrency: instagram-posting
     permissions:
       contents: write
     runs-on: ubuntu-latest

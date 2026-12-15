@@ -83,23 +83,39 @@ if not reasons and not force:
     print("Claude looks fine - no backup report needed.")
     raise SystemExit(0)
 
-# Runs hourly. Email right away when an outage starts (first hour), then at
-# 8 AM, 12 PM, 4 PM and 8 PM ET while it lasts - no hourly spam.
+# Email once when an outage starts, then once per slot (8 AM, 12 PM, 4 PM, 8 PM ET).
+# GitHub skips many scheduled runs, so a missed slot is sent by the next run that does
+# happen. What was sent is noted in the CLAUDE WATCH issue text (no extra GitHub emails).
+def latest_slot(t):
+    for h in (20, 16, 12, 8):
+        if t.hour >= h:
+            return f"{t.date().isoformat()}-{h:02d}"
+    return f"{(t.date() - dt.timedelta(days=1)).isoformat()}-20"
+
+
+def gh(*args):
+    return subprocess.run(["gh", *args, "-R", os.environ["GITHUB_REPOSITORY"]],
+                          capture_output=True, text=True, timeout=60, check=True).stdout
+
+
+def watch_issue():
+    for i in json.loads(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title,body")):
+        if i["title"].startswith("CLAUDE WATCH"):
+            return i
+    return None
+
+
+issue = None
+slot = latest_slot(now_et)
 if reasons and not force:
-    first = False
-    try:
-        out = subprocess.run(["gh", "issue", "list", "-R", os.environ["GITHUB_REPOSITORY"], "--search",
-                              "CLAUDE WATCH in:title", "--state", "open", "--json", "createdAt",
-                              "-q", ".[0].createdAt"], capture_output=True, text=True, timeout=60).stdout.strip()
-        if out:
-            opened = dt.datetime.strptime(out, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
-            first = (now - opened).total_seconds() < 65 * 60
-        else:
-            first = True
-    except Exception:  # noqa: BLE001
-        first = True
-    if not first and now_et.hour not in (8, 12, 16, 20):
-        print("Outage report already sent - next one at 8 AM / 12 PM / 4 PM / 8 PM ET.")
+    issue = watch_issue()
+    if issue is None:
+        gh("issue", "create", "-t", "CLAUDE WATCH: " + " · ".join(reasons), "-b", f"Opened by Backup Report {now:%Y-%m-%d %H:%M} UTC.")
+        issue = watch_issue()
+    if issue is None:
+        raise SystemExit("Could not find the CLAUDE WATCH issue")
+    if f"[report {slot}]" in (issue["body"] or ""):
+        print("Outage report already sent for this slot.")
         raise SystemExit(0)
 if not reasons:
     reasons.append("Test run (started by hand)")
@@ -210,6 +226,8 @@ if user and pw:
         s.login(user, pw)
         s.send_message(m)
     print("Backup report emailed.")
+    if issue:
+        gh("issue", "edit", str(issue["number"]), "--body", (issue["body"] or "") + f"\n[report {slot}]")
 else:
     # No Gmail secrets: public issue with NO private details, so GitHub still emails Ali.
     title = f"CLAUDE DOWN REPORT {today}"
@@ -223,3 +241,5 @@ else:
     else:
         subprocess.run(["gh", "issue", "create", "-R", repo, "-t", title, "-b", short], check=False)
     print("Short public report posted (no Gmail secrets set).")
+    if issue:
+        gh("issue", "edit", str(issue["number"]), "--body", (issue["body"] or "") + f"\n[report {slot}]")
