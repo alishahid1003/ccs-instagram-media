@@ -1,14 +1,26 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-19",
   "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
-  "styles": ["house", "pop", "house", "trap", "lofi"],
-  "bpm": {"house": 126, "pop": 112, "trap": 140, "lofi": 84},
+  "styles": [
+    "pop",
+    "house",
+    "lofi",
+    "pop",
+    "afro"
+  ],
+  "bpm": {
+    "pop": 118,
+    "house": 126,
+    "lofi": 78,
+    "afro": 100,
+    "trap": 140
+  },
   "notes": [
-    "Holiday/club energy leads trending audio this week (festive pop + club-mix house) -> house weighted x2, pop next.",
-    "'My [phone] sounded weird this morning...' puzzled-look hook, then the beat drops on the reveal (5-10 s).",
-    "'Please stop asking ___' playful job-flex hook with on-screen text over a work clip.",
-    "'Where did all your ___ go?' retrace-the-steps question hook (8-12 s).",
-    "'What languages do you speak?' quick-answer reveal format; and Wrapped-style recap carousels for year-end.",
-    "Unpolished, one-idea Reels with bold text upper-middle still win; no real people, brands or copyrighted characters."
+    "Holiday swing / jazzy festive pop leads trending audio (cozy 'Hot Cocoa Swing'-type tracks, classic upbeat Christmas pop) -> pop weighted x2 at ~118 bpm.",
+    "Club-mix house still big for quick-answer reveals ('What languages do you speak?' trend) -> house 126.",
+    "Slowed, dreamy tracks for reflective recaps -> lofi 78; laid-back reggaeton feel trending -> afro 100.",
+    "'December/January really said...' pile-up hook: text about everything the month demands, then the reveal (8-10 s).",
+    "Hidden-message / text-reveal: 'Texts I wish I'd gotten before ___' one message per frame; and 'Not saying ___, but...' subtle-hint list.",
+    "Year-in-review scrapbook + 'messy middle' work montages; then-vs-now. One idea per Reel, bold text upper-middle; no real people, brands or characters."
   ]
 }
