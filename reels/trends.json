@@ -1,26 +1,26 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
   "styles": [
     "pop",
     "house",
-    "lofi",
     "pop",
-    "afro"
+    "lofi",
+    "trap"
   ],
   "bpm": {
-    "pop": 118,
+    "pop": 120,
     "house": 126,
-    "lofi": 78,
+    "lofi": 80,
     "afro": 100,
     "trap": 140
   },
   "notes": [
-    "Holiday swing / jazzy festive pop leads trending audio (cozy 'Hot Cocoa Swing'-type tracks, classic upbeat Christmas pop) -> pop weighted x2 at ~118 bpm.",
-    "Club-mix house still big for quick-answer reveals ('What languages do you speak?' trend) -> house 126.",
-    "Slowed, dreamy tracks for reflective recaps -> lofi 78; laid-back reggaeton feel trending -> afro 100.",
-    "'December/January really said...' pile-up hook: text about everything the month demands, then the reveal (8-10 s).",
-    "Hidden-message / text-reveal: 'Texts I wish I'd gotten before ___' one message per frame; and 'Not saying ___, but...' subtle-hint list.",
-    "Year-in-review scrapbook + 'messy middle' work montages; then-vs-now. One idea per Reel, bold text upper-middle; no real people, brands or characters."
+    "New Year audio moving in: upbeat 'busy January' pop and confetti-pop launch sounds -> pop weighted x2 at ~120 bpm; club-mix house 126 stays for quick reveals.",
+    "Calm, airy tracks for tongue-in-cheek 'resolutions as vibes' lists -> lofi 80; one-cut hip-hop transitions -> trap 140 back in, afro rested.",
+    "'Recharged' 1% -> 100% battery glow-up: show the low-battery version of a listing/website, then the charged one (before/after in one cut).",
+    "'December/January really said...' relatable pile-up skit is at peak (original audio, ~1.8M Reels) - keep using the FEEL.",
+    "Single-cut transition (pajamas -> party look feel): messy setup -> polished in one hard cut on the beat; 'Wrapped' year recap ending on a 'what's next' frame.",
+    "Toggle-on / small-text-zoom tease for announcements; this-or-that 'Comment 1 or 2' for interaction. No real people, brands or characters."
   ]
 }
