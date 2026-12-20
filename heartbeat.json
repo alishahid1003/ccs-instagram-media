@@ -1,7 +1,7 @@
 {
-  "last_run_utc": "2026-12-19T23:49:46Z",
-  "source": "Heartbeat (hourly)",
-  "usage_limit_hits": 16,
-  "failed_runs_24h": 16,
+  "last_run_utc": "2026-12-20T00:25:40Z",
+  "source": "Offline Mode",
+  "usage_limit_hits": 7,
+  "failed_runs_24h": 7,
   "mac": "on"
 }
