@@ -17,6 +17,9 @@ Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus 
 - `.github/workflows/ai-search-offline.yml` — "Offline Jarvis - AI Search Watch": daily 6:23 AM ET, checks llms.txt/robots.txt/sitemap/key pages, pings IndexNow with every sitemap page, opens an "AI SEARCH WATCH" issue if broken. Read-only on the website (Ali bin Shahid approved Dec 13, 2026).
 - `STOP` file at the root pauses all posting.
 
+- `skills/`: the Instagram Agent Skill (13 writing skills). **Read `skills/CCS-RULES.md` before making any Reel, flyer, carousel, Story or caption, and follow it** (Ali bin Shahid approved Dec 22, 2026).
+- `.github/scripts/make_kinetic.py`: the Reel maker to use for every new Reel (`render_kinetic`). `render_reel` is the old backup only.
+
 ## Rules
 - This repo is PUBLIC. Put only finished, ready-to-post images here. No passwords, keys, tokens, client data, or business plans. Secrets go in GitHub Actions secrets only.
 - Daily rhythm (Ali bin Shahid approved Dec 12, 2026): 1 Story (9 AM) + 1 Reel (12:37 PM) + 1 feed post (7:47 PM). No more than that per day. Never queue a date that already has a Story scheduled elsewhere.
