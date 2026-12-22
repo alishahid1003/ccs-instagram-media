@@ -65,6 +65,22 @@ def post(url, data):
         return json.loads(r.read())
 
 
+def create_media(params, tag_file, photo=False):
+    """Create a post. If tag_file (JSON list of usernames) exists, tag them; if Instagram refuses the tags, post without them."""
+    url = f"{GRAPH}/{IG_USER}/media"
+    try:
+        names = json.load(open(tag_file))
+    except Exception:
+        names = []
+    if names:
+        tags = [dict(username=n, **({"x": 0.5, "y": 0.28} if photo else {})) for n in names]
+        try:
+            return post(url, dict(params, user_tags=json.dumps(tags)))
+        except urllib.error.HTTPError as e:
+            print("Tagging refused, posting without tags:", e.code)
+    return post(url, params)
+
+
 def refresh_token():
     # Instagram Login tokens last 60 days; each refresh restarts the 60 days.
     if not IG_LOGIN:
@@ -210,7 +226,7 @@ def post_reel():
               "share_to_feed": "true", "access_token": TOKEN}
     if os.path.exists(f + "/cover.jpg"):
         params["cover_url"] = raw + f + "/cover.jpg"
-    cid = post(f"{GRAPH}/{IG_USER}/media", params).get("id")
+    cid = create_media(params, f + "/tags.json").get("id")
     if not cid:
         print("Reel create failed"); sys.exit(1)
     for _ in range(40):  # wait up to ~10 min for Instagram to process the video
@@ -334,7 +350,8 @@ def run(kind):
     else:
         caption = caption_for(f)
         params = {"image_url": raw + f, "caption": caption + CAPTION_END, "access_token": TOKEN}
-    created = post(f"{GRAPH}/{IG_USER}/media", params)
+    is_photo = kind == "feed" and not os.path.isdir(f)
+    created = create_media(params, os.path.splitext(f)[0] + ".tags.json", photo=True) if is_photo else post(f"{GRAPH}/{IG_USER}/media", params)
     cid = created.get("id")
     if not cid:
         print("Create failed:", created); sys.exit(1)
