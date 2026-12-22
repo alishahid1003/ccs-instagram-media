@@ -1,7 +1,7 @@
 """Offline poster for @ccswebsitesli (Custom Crafted Sites) - "Offline Jarvis".
 
 Runs on GitHub, no Claude, no Mac. Posts ONLY when Claude bots are down
-(heartbeat.json older than 6 hours) and ONLY if nothing of that kind went up
+(heartbeat.json older than 2 hours) and ONLY if nothing of that kind went up
 today. One Story + one feed post per day at most (anti-ban rule).
 
 What it posts (the Marketing Bot keeps these filled = its memory):
@@ -41,6 +41,8 @@ IG_USER = "me" if IG_LOGIN else os.environ.get("IG_USER", "17841411554764624")
 REPO = os.environ.get("GITHUB_REPOSITORY", "alishahid1003/ccs-instagram-media")
 NY = ZoneInfo("America/New_York")
 MEMORY = "content-memory.json"
+# Claude writes heartbeat.json every hour; 2 h of silence = down (Ali bin Shahid, Dec 22, 2026: nothing missed).
+DOWN_AFTER_HOURS = 2
 CAPTION_END = ("\n\n🔗 Tap the link in our bio · Free demo · Free business consultation · Book a free business audit → "
                "https://customcraftedsites.org/book · (516) 288-5999 · @ccswebsitesli\n\n"
                "#LongIslandBusiness #SmallBusiness #NassauCounty #SuffolkCounty #ShopLocal")
@@ -81,7 +83,7 @@ def claude_is_down():
     try:
         hb = json.load(open("heartbeat.json"))
         last = dt.datetime.fromisoformat(hb["last_run_utc"].replace("Z", "+00:00"))
-        return (dt.datetime.now(dt.timezone.utc) - last) > dt.timedelta(hours=6)
+        return (dt.datetime.now(dt.timezone.utc) - last) > dt.timedelta(hours=DOWN_AFTER_HOURS)
     except Exception:
         return True
 
