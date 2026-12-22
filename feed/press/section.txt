@@ -1,0 +1,37 @@
+<style>
+#as-seen-in{background:#f2eee4;color:#111114;padding:64px 24px}
+#as-seen-in .asi-w{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+#as-seen-in .asi-k{display:inline-block;background:#111114;color:#c6ff3d;font-weight:800;font-size:13px;letter-spacing:1.5px;padding:6px 14px;border-radius:999px}
+#as-seen-in h2{margin:16px 0 12px;font-size:clamp(32px,5vw,52px);line-height:1.05;color:#111114}
+#as-seen-in p{margin:0 0 22px;font-size:17px;line-height:1.55;color:#3c3c42;max-width:460px}
+#as-seen-in .asi-b{display:inline-flex;align-items:center;min-height:48px;background:#111114;color:#fff;font-weight:700;padding:0 22px;border-radius:12px;text-decoration:none}
+#as-seen-in figure{margin:0}
+#as-seen-in img{display:block;width:100%;height:auto;border-radius:4px;transform:rotate(-1.5deg);box-shadow:0 18px 44px rgba(17,17,20,.22)}
+#as-seen-in figcaption{margin-top:22px;font-size:13px;line-height:1.45;color:#5b5b62;text-align:center}
+.asi-pill{display:inline-flex;align-items:center;gap:7px;margin:0 0 0 8px;background:#fff;color:#111114;border:1.5px solid #111114;border-radius:999px;font-size:13px;font-weight:700;padding:6px 14px;min-height:32px;text-decoration:none;box-sizing:border-box;vertical-align:top}
+@media(max-width:820px){#as-seen-in{padding:48px 20px}#as-seen-in .asi-w{grid-template-columns:1fr;gap:28px}.asi-pill{margin:8px 0 0}}
+</style>
+<script>
+(function(){
+  var p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/',home=p==='/'||p==='/index',about=p==='/about',n=0;
+  if(!home&&!about)return;
+  function sec(){
+    if(document.getElementById('as-seen-in'))return true;
+    var a=document.getElementById('shopify-partner');
+    if(!a&&(about||n>45))a=document.getElementById('faq')||document.querySelector('footer');
+    if(!a||!a.parentNode)return false;
+    var s=document.createElement('section');s.id='as-seen-in';s.setAttribute('aria-labelledby','asi-h');
+    s.innerHTML='<div class="asi-w"><div><span class="asi-k">AS SEEN IN</span><h2 id="asi-h">The Long-Islander</h2><p>Flip to page 12 of the December 17, 2026 issue and you\u2019ll find us: websites, card machines and custom software for Long Island businesses, from one local team.</p><a class="asi-b" href="/book">Book a free 15-minute call</a></div><figure><img src="/press/long-islander-ad.webp" width="1100" height="688" loading="lazy" decoding="async" alt="Custom Crafted Sites print ad in The Long-Islander newspaper, page 12, December 17, 2026"><figcaption>Our print ad in The Long-Islander, page 12, December 17, 2026.</figcaption></figure></div>';
+    a.parentNode.insertBefore(s,a);return true;
+  }
+  function pill(){
+    if(!home||document.querySelector('.asi-pill'))return true;
+    var g=[].slice.call(document.querySelectorAll('#top a')).filter(function(x){return /5\.0 on Google/.test(x.textContent);})[0];
+    if(!g)return false;
+    var a=document.createElement('a');a.className='asi-pill';a.href='#as-seen-in';a.textContent='As seen in The Long-Islander';
+    g.parentNode.insertBefore(a,g.nextSibling);return true;
+  }
+  function go(){var x=sec(),y=pill();if((!x||!y)&&n++<50)setTimeout(go,150);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
