@@ -1,26 +1,26 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-23",
   "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
   "styles": [
     "pop",
     "house",
     "pop",
     "lofi",
-    "trap"
+    "afro"
   ],
   "bpm": {
     "pop": 120,
-    "house": 126,
-    "lofi": 80,
-    "afro": 100,
+    "house": 124,
+    "lofi": 78,
+    "afro": 102,
     "trap": 140
   },
   "notes": [
-    "New Year audio moving in: upbeat 'busy January' pop and confetti-pop launch sounds -> pop weighted x2 at ~120 bpm; club-mix house 126 stays for quick reveals.",
-    "Calm, airy tracks for tongue-in-cheek 'resolutions as vibes' lists -> lofi 80; one-cut hip-hop transitions -> trap 140 back in, afro rested.",
-    "'Recharged' 1% -> 100% battery glow-up: show the low-battery version of a listing/website, then the charged one (before/after in one cut).",
-    "'December/January really said...' relatable pile-up skit is at peak (original audio, ~1.8M Reels) - keep using the FEEL.",
-    "Single-cut transition (pajamas -> party look feel): messy setup -> polished in one hard cut on the beat; 'Wrapped' year recap ending on a 'what's next' frame.",
-    "Toggle-on / small-text-zoom tease for announcements; this-or-that 'Comment 1 or 2' for interaction. No real people, brands or characters."
+    "Holiday swing/cozy audio peaks this week then drops after Dec 26; New Year 'busy January' upbeat pop takes over -> pop x2 at ~120 bpm, house 124 for quick reveals.",
+    "'Not right now honey' (Later, Dec 25): start on a tight crop that looks bad, zoom out to reveal the full good picture -> zoom from a messy close-up of a listing/site to the clean full page.",
+    "'Had a bad day, maybe I should go for a walk': relatable rough-day line, then cut to the fix (a service that solves it) -> lofi 78 / afro 102 for the calm-then-bright feel.",
+    "'What's it like being married to a...?' Q&A text format: question on screen, answer flexes the job -> 'What's it like being married to a website builder?' style, light and kind.",
+    "Hidden-message / 'texts I wish I got' and 'Stop ___' negative-command hooks score highest on the hook checker; name the trade + the late-night pain (e.g. 11 PM texts).",
+    "Tongue-in-cheek resolution carousels and confetti-pop 'launch' reveals for Jan 1-7. No real people, brands or characters; trap rested."
   ]
 }

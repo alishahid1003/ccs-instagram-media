@@ -19,4 +19,4 @@ Never: prices, "guaranteed", "best", "#1", made-up stats ("half your customers..
 - Deli owners, is your card machine slowing down the lunch line?
 - Landscapers in Babylon, do you ask every customer for a review?
 - Bakery owners in Patchogue, can people see today's menu online?
-(Used: barbers Jan 3, plumbers Jan 2, pizzeria Jan 5, Smithtown Dec 28.)
+(Used: barbers Jan 3, plumbers Jan 2, pizzeria Jan 5, Smithtown Dec 28, salon Reel Jan 29, auto shop flyer Jan 29.)
