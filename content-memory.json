@@ -1,235 +1,244 @@
 [
-  {
-    "date": "2026-12-12",
-    "kind": "feed",
-    "file": "feed/2026-12-12.jpg",
-    "media_id": "18390580204234932",
-    "by": "live-chat",
-    "recycled": false,
-    "caption": "Sell online before the holidays end."
-  },
-  {
-    "date": "2026-12-12",
-    "kind": "reel",
-    "file": "posted/2026-12-12-reel-2026-12-12",
-    "media_id": "18118927529188632",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Stop scrolling if you own a Long Island business. 3 things customers check before they call you."
-  },
-  {
-    "date": "2026-12-12",
-    "kind": "story",
-    "file": "(posted 9 AM from live chat; file not hosted here)",
-    "by": "claude-bot",
-    "recycled": false,
-    "caption": "Dec 12 Story (live, 9 AM)"
-  },
-  {
-    "date": "2026-12-13",
-    "kind": "story",
-    "file": "(posted 9:00 AM by Story Autopilot; file not hosted here)",
-    "media_id": "17873469909658070",
-    "by": "claude-bot",
-    "recycled": false,
-    "caption": "Dec 13 Story: Live in 24-48 hours."
-  },
-  {
-    "date": "2026-12-13",
-    "kind": "feed",
-    "file": "(carousel posted 12:41 PM ET by a Claude bot; file not hosted here)",
-    "media_id": "18059365952592603",
-    "by": "claude-bot",
-    "recycled": false,
-    "caption": "Free business audit for Long Island businesses. Before a customer calls, they check 4 things."
-  },
-  {
-    "date": "2026-12-14",
-    "kind": "reel",
-    "file": "posted/2026-12-14-reel-2026-12-14",
-    "media_id": "18087161939546226",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Make 2027 the year customers find you first. Book a free audit and get a plan."
-  },
-  {
-    "date": "2026-12-14",
-    "kind": "feed",
-    "file": "feed/2026-12-14.jpg",
-    "media_id": "18109889114202669",
-    "by": "claude-bot (Offline Mode 7:23 PM gap fill)",
-    "recycled": false,
-    "caption": "Your website works while you sleep. Most of our builds go live in 24-48 hours, built for phones first."
-  },
-  {
-    "date": "2026-12-15",
-    "kind": "reel",
-    "file": "posted/2026-12-15-reel-2026-12-15",
-    "media_id": "18125615809981629",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "One call, a clear plan. Free business consultation, free demo and free business audit."
-  },
-  {
-    "date": "2026-12-16",
-    "kind": "reel",
-    "file": "posted/2026-12-16-reel-2026-12-16",
-    "media_id": "18491282545114585",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Most people will see your website on a phone. We design for that first."
-  },
-  {
-    "date": "2026-12-16",
-    "kind": "feed",
-    "file": "posted/2026-12-16-feed-2026-12-16.jpg",
-    "media_id": "17984050056141012",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Cash-only loses sales. We set up card machines that take tap, chip, Apple Pay and Google Pay."
-  },
-  {
-    "date": "2026-12-17",
-    "kind": "reel",
-    "file": "posted/2026-12-17-reel-2026-12-17",
-    "media_id": "18133918177867603",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Fresh photos on your Google profile make people stop scrolling. We help you add the right ones."
-  },
-  {
-    "date": "2026-12-17",
-    "kind": "feed",
-    "file": "posted/2026-12-17-feed-2026-12-17.jpg",
-    "media_id": "18093265958687660",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Free business consultation with Ali. We look at your website, Google, payments and social, and tell you what to fix first."
-  },
-  {
-    "date": "2026-12-18",
-    "kind": "reel",
-    "file": "posted/2026-12-18-reel-2026-12-18",
-    "media_id": "18138744184805362",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Send a payment link, take a card at the counter, invoice by text. Get paid faster."
-  },
-  {
-    "date": "2026-12-18",
-    "kind": "feed",
-    "file": "posted/2026-12-18-feed-2026-12-18.jpg",
-    "media_id": "17984502561136548",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Holiday shoppers search before they drive. Check your hours, website and Maps pin today. Want us to check for you? It's free."
-  },
-  {
-    "date": "2026-12-19",
-    "kind": "reel",
-    "file": "posted/2026-12-19-reel-2026-12-19",
-    "media_id": "18202886017401359",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Holiday shoppers search before they drive. Is your business ready?"
-  },
-  {
-    "date": "2026-12-20",
-    "kind": "reel",
-    "file": "posted/2026-12-20-reel-2026-12-20",
-    "media_id": "18136223618307203",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "From Huntington to Hempstead to the Hamptons. Local help for local businesses."
-  },
-  {
-    "date": "2026-12-19",
-    "kind": "feed",
-    "file": null,
-    "media_id": "18119456384137046",
-    "by": "claude-bot",
-    "recycled": false,
-    "caption": "Take cards. Get found. One partner for both. (posted outside the feed queue; found in Instagram data)"
-  },
-  {
-    "date": "2026-12-20",
-    "kind": "feed",
-    "file": "feed/2026-12-20.jpg",
-    "media_id": "18115643303188301",
-    "by": "offline-mode",
-    "recycled": false,
-    "caption": "Half of your customers carry an iPhone. We put your business on Apple Maps with the right hours and photos."
-  },
-  {
-    "date": "2026-12-21",
-    "kind": "reel",
-    "file": "posted/2026-12-21-reel-2026-12-21",
-    "media_id": "18010668929793715",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "A Facebook page alone won't show up everywhere customers look. We set up all of it."
-  },
-  {
-    "date": "2026-12-21",
-    "kind": "feed",
-    "file": "feed/2026-12-21.jpg",
-    "media_id": "17889319320627301",
-    "by": "offline-mode",
-    "recycled": false,
-    "caption": "Closing early on Christmas Eve? Make sure Google and Apple Maps know. We can update it everywhere for you."
-  },
-  {
-    "date": "2026-12-22",
-    "kind": "reel",
-    "file": "posted/2026-12-22-reel-2026-12-22",
-    "media_id": "18463376071124039",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Before they call, customers check 3 things. Missing one? We set it up for you."
-  },
-  {
-    "date": "2026-12-22",
-    "kind": "feed",
-    "file": "posted/2026-12-22-feed-long-islander.jpg",
-    "media_id": "18149919181590186",
-    "by": "claude-live-chat",
-    "recycled": false,
-    "caption": "Long Island small business help, as seen in The Long-Islander (tagged @longislandernews)"
-  },
-  {
-    "date": "2026-12-23",
-    "kind": "reel",
-    "file": "posted/2026-12-23-reel-2026-12-23",
-    "media_id": "17905708746610296",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Long Island web design, as seen in The Long-Islander 📰\nOur ad ran on page 12 of the December 17 issue. Thank you @longislandernews! Websites, Google and Apple Maps, card machines and custom software from one local team. Serving Nassau + Suffolk, open daily 9 AM to 9 PM.\nSpotted it? Comment your town"
-  },
-  {
-    "date": "2026-12-23",
-    "kind": "feed",
-    "file": "feed/2026-12-23.jpg",
-    "media_id": "17874160401659103",
-    "by": "offline-mode",
-    "recycled": false,
-    "caption": "Long Island websites that take online orders. Online orders, catering requests and bookings, live in 24-48 hours."
-  },
-  {
-    "date": "2026-12-24",
-    "kind": "reel",
-    "file": "posted/2026-12-24-reel-2026-12-24",
-    "media_id": "18000382661845908",
-    "by": "offline-jarvis",
-    "recycled": false,
-    "caption": "Website redesign on Long Island: is your website older than your phone?\nWe refresh old sites so they load fast and work well on a small screen.\nComment 1 if yours is due, 2 if it's fine.\n🔗 Tap the link in our bio to book a free demo."
-  },
-  {
-    "date": "2026-12-24",
-    "kind": "feed",
-    "file": "posted/2026-12-24-feed.jpg",
-    "media_id": "17916702402669472",
-    "by": "offline-mode",
-    "recycled": false,
-    "caption": "Free business audit on Long Island: what does Google really show about you?\nWe check your Google listing, website, reviews and social, then send you a simple fix list.\nSave this for after the holidays.\n\nFree demo · Book a free business audit → customcraftedsites.org/book"
-  }
+ {
+  "date": "2026-12-12",
+  "kind": "feed",
+  "file": "feed/2026-12-12.jpg",
+  "media_id": "18390580204234932",
+  "by": "live-chat",
+  "recycled": false,
+  "caption": "Sell online before the holidays end."
+ },
+ {
+  "date": "2026-12-12",
+  "kind": "reel",
+  "file": "posted/2026-12-12-reel-2026-12-12",
+  "media_id": "18118927529188632",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Stop scrolling if you own a Long Island business. 3 things customers check before they call you."
+ },
+ {
+  "date": "2026-12-12",
+  "kind": "story",
+  "file": "(posted 9 AM from live chat; file not hosted here)",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Dec 12 Story (live, 9 AM)"
+ },
+ {
+  "date": "2026-12-13",
+  "kind": "story",
+  "file": "(posted 9:00 AM by Story Autopilot; file not hosted here)",
+  "media_id": "17873469909658070",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Dec 13 Story: Live in 24-48 hours."
+ },
+ {
+  "date": "2026-12-13",
+  "kind": "feed",
+  "file": "(carousel posted 12:41 PM ET by a Claude bot; file not hosted here)",
+  "media_id": "18059365952592603",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Free business audit for Long Island businesses. Before a customer calls, they check 4 things."
+ },
+ {
+  "date": "2026-12-14",
+  "kind": "reel",
+  "file": "posted/2026-12-14-reel-2026-12-14",
+  "media_id": "18087161939546226",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Make 2027 the year customers find you first. Book a free audit and get a plan."
+ },
+ {
+  "date": "2026-12-14",
+  "kind": "feed",
+  "file": "feed/2026-12-14.jpg",
+  "media_id": "18109889114202669",
+  "by": "claude-bot (Offline Mode 7:23 PM gap fill)",
+  "recycled": false,
+  "caption": "Your website works while you sleep. Most of our builds go live in 24-48 hours, built for phones first."
+ },
+ {
+  "date": "2026-12-15",
+  "kind": "reel",
+  "file": "posted/2026-12-15-reel-2026-12-15",
+  "media_id": "18125615809981629",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "One call, a clear plan. Free business consultation, free demo and free business audit."
+ },
+ {
+  "date": "2026-12-16",
+  "kind": "reel",
+  "file": "posted/2026-12-16-reel-2026-12-16",
+  "media_id": "18491282545114585",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Most people will see your website on a phone. We design for that first."
+ },
+ {
+  "date": "2026-12-16",
+  "kind": "feed",
+  "file": "posted/2026-12-16-feed-2026-12-16.jpg",
+  "media_id": "17984050056141012",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Cash-only loses sales. We set up card machines that take tap, chip, Apple Pay and Google Pay."
+ },
+ {
+  "date": "2026-12-17",
+  "kind": "reel",
+  "file": "posted/2026-12-17-reel-2026-12-17",
+  "media_id": "18133918177867603",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Fresh photos on your Google profile make people stop scrolling. We help you add the right ones."
+ },
+ {
+  "date": "2026-12-17",
+  "kind": "feed",
+  "file": "posted/2026-12-17-feed-2026-12-17.jpg",
+  "media_id": "18093265958687660",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Free business consultation with Ali. We look at your website, Google, payments and social, and tell you what to fix first."
+ },
+ {
+  "date": "2026-12-18",
+  "kind": "reel",
+  "file": "posted/2026-12-18-reel-2026-12-18",
+  "media_id": "18138744184805362",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Send a payment link, take a card at the counter, invoice by text. Get paid faster."
+ },
+ {
+  "date": "2026-12-18",
+  "kind": "feed",
+  "file": "posted/2026-12-18-feed-2026-12-18.jpg",
+  "media_id": "17984502561136548",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Holiday shoppers search before they drive. Check your hours, website and Maps pin today. Want us to check for you? It's free."
+ },
+ {
+  "date": "2026-12-19",
+  "kind": "reel",
+  "file": "posted/2026-12-19-reel-2026-12-19",
+  "media_id": "18202886017401359",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Holiday shoppers search before they drive. Is your business ready?"
+ },
+ {
+  "date": "2026-12-20",
+  "kind": "reel",
+  "file": "posted/2026-12-20-reel-2026-12-20",
+  "media_id": "18136223618307203",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "From Huntington to Hempstead to the Hamptons. Local help for local businesses."
+ },
+ {
+  "date": "2026-12-19",
+  "kind": "feed",
+  "file": null,
+  "media_id": "18119456384137046",
+  "by": "claude-bot",
+  "recycled": false,
+  "caption": "Take cards. Get found. One partner for both. (posted outside the feed queue; found in Instagram data)"
+ },
+ {
+  "date": "2026-12-20",
+  "kind": "feed",
+  "file": "feed/2026-12-20.jpg",
+  "media_id": "18115643303188301",
+  "by": "offline-mode",
+  "recycled": false,
+  "caption": "Half of your customers carry an iPhone. We put your business on Apple Maps with the right hours and photos."
+ },
+ {
+  "date": "2026-12-21",
+  "kind": "reel",
+  "file": "posted/2026-12-21-reel-2026-12-21",
+  "media_id": "18010668929793715",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "A Facebook page alone won't show up everywhere customers look. We set up all of it."
+ },
+ {
+  "date": "2026-12-21",
+  "kind": "feed",
+  "file": "feed/2026-12-21.jpg",
+  "media_id": "17889319320627301",
+  "by": "offline-mode",
+  "recycled": false,
+  "caption": "Closing early on Christmas Eve? Make sure Google and Apple Maps know. We can update it everywhere for you."
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "reel",
+  "file": "posted/2026-12-22-reel-2026-12-22",
+  "media_id": "18463376071124039",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Before they call, customers check 3 things. Missing one? We set it up for you."
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "feed",
+  "file": "posted/2026-12-22-feed-long-islander.jpg",
+  "media_id": "18149919181590186",
+  "by": "claude-live-chat",
+  "recycled": false,
+  "caption": "Long Island small business help, as seen in The Long-Islander (tagged @longislandernews)"
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "reel",
+  "file": "posted/2026-12-23-reel-2026-12-23",
+  "media_id": "17905708746610296",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Long Island web design, as seen in The Long-Islander \ud83d\udcf0\nOur ad ran on page 12 of the December 17 issue. Thank you @longislandernews! Websites, Google and Apple Maps, card machines and custom software from one local team. Serving Nassau + Suffolk, open daily 9 AM to 9 PM.\nSpotted it? Comment your town"
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "feed",
+  "file": "feed/2026-12-23.jpg",
+  "media_id": "17874160401659103",
+  "by": "offline-mode",
+  "recycled": false,
+  "caption": "Long Island websites that take online orders. Online orders, catering requests and bookings, live in 24-48 hours."
+ },
+ {
+  "date": "2026-12-24",
+  "kind": "reel",
+  "file": "posted/2026-12-24-reel-2026-12-24",
+  "media_id": "18000382661845908",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Website redesign on Long Island: is your website older than your phone?\nWe refresh old sites so they load fast and work well on a small screen.\nComment 1 if yours is due, 2 if it's fine.\n\ud83d\udd17 Tap the link in our bio to book a free demo."
+ },
+ {
+  "date": "2026-12-24",
+  "kind": "feed",
+  "file": "posted/2026-12-24-feed.jpg",
+  "media_id": "17916702402669472",
+  "by": "offline-mode",
+  "recycled": false,
+  "caption": "Free business audit on Long Island: what does Google really show about you?\nWe check your Google listing, website, reviews and social, then send you a simple fix list.\nSave this for after the holidays.\n\nFree demo \u00b7 Book a free business audit \u2192 customcraftedsites.org/book"
+ },
+ {
+  "date": "2026-12-25",
+  "kind": "reel",
+  "file": "posted/2026-12-25-reel-2026-12-25",
+  "media_id": "18007737650797506",
+  "by": "offline-jarvis",
+  "recycled": false,
+  "caption": "Happy holidays to every Long Island small business owner.\nThank you to everyone who opened early, stayed late and shopped local this year.\n\ud83d\udd17 Tap the link in our bio to book a free demo."
+ }
 ]
