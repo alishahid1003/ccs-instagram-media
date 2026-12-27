@@ -1,26 +1,26 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-27",
   "note": "Marketing Bot updates this twice a week from its trend research. styles = beat styles to rotate (pop, house, lofi, trap, afro). bpm = optional tempo per style.",
   "styles": [
     "pop",
     "house",
     "pop",
-    "lofi",
-    "afro"
+    "trap",
+    "lofi"
   ],
   "bpm": {
-    "pop": 120,
+    "pop": 122,
     "house": 124,
     "lofi": 78,
     "afro": 102,
     "trap": 140
   },
   "notes": [
-    "Holiday swing/cozy audio peaks this week then drops after Dec 26; New Year 'busy January' upbeat pop takes over -> pop x2 at ~120 bpm, house 124 for quick reveals.",
-    "'Not right now honey' (Later, Dec 25): start on a tight crop that looks bad, zoom out to reveal the full good picture -> zoom from a messy close-up of a listing/site to the clean full page.",
-    "'Had a bad day, maybe I should go for a walk': relatable rough-day line, then cut to the fix (a service that solves it) -> lofi 78 / afro 102 for the calm-then-bright feel.",
-    "'What's it like being married to a...?' Q&A text format: question on screen, answer flexes the job -> 'What's it like being married to a website builder?' style, light and kind.",
-    "Hidden-message / 'texts I wish I got' and 'Stop ___' negative-command hooks score highest on the hook checker; name the trade + the late-night pain (e.g. 11 PM texts).",
-    "Tongue-in-cheek resolution carousels and confetti-pop 'launch' reveals for Jan 1-7. No real people, brands or characters; trap rested."
+    "Holiday songs are fading (Dec 27): bright upbeat pop for year-recap / 'new year, new setup' takes over -> pop x2 at ~122 bpm; house 124 for quick reveals.",
+    "'Define aura:' text hook (Virlo, Dec 27): put 'Define ___ aura:' on screen, then show the 2-3 things that make a business feel sharp (one tap call, online booking).",
+    "Word-ladder feel (Virlo, peaking): change one letter to flip a pain into a fix -> LOST -> LISTED on Google Maps. Big single words, one per beat.",
+    "'What's it like being married to a...?' Q&A (Later, Dec 25; rap audio -> trap 140 back in): Q on screen, A flexes the job, kind and light.",
+    "'Had a bad day, maybe I should go for a walk' (Later): rough-day line -> walk -> come back to the fix. 'Yearly recap' scrapbook flip and 'If you don't fail...' grind montage for early January.",
+    "Timely + community still wins for CCS: the Dec 25 thank-you Reel got 239 views (best Reel ever); local-press feed posts 181-300. No real people, brands or characters."
   ]
 }
