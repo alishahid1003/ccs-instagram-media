@@ -147,6 +147,13 @@ def pick_file(kind):
     return (old[0], True) if old else (None, False)
 
 
+def finish(caption):
+    """Caption + standard ending, without saying "link in our bio" twice."""
+    dup = "Tap the link in our bio to book a free demo."
+    body = "\n".join(l for l in caption.splitlines() if l.replace("\U0001f517", "").strip() != dup)
+    return body.strip() + CAPTION_END
+
+
 def caption_for(f):
     if os.path.isdir(f):
         return open(os.path.join(f, "caption.txt")).read().strip()
@@ -222,7 +229,7 @@ def post_reel():
         print("No Reel ready - skipping"); return
     raw = f"https://raw.githubusercontent.com/{REPO}/main/"
     caption = open(f + "/caption.txt").read().strip()
-    params = {"media_type": "REELS", "video_url": raw + f + "/reel.mp4", "caption": caption + CAPTION_END,
+    params = {"media_type": "REELS", "video_url": raw + f + "/reel.mp4", "caption": finish(caption),
               "share_to_feed": "true", "access_token": TOKEN}
     if os.path.exists(f + "/cover.jpg"):
         params["cover_url"] = raw + f + "/cover.jpg"
@@ -346,10 +353,10 @@ def run(kind):
                 print("Slide failed:", c); sys.exit(1)
             kids.append(c["id"])
         caption = caption_for(f)
-        params = {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption + CAPTION_END, "access_token": TOKEN}
+        params = {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": finish(caption), "access_token": TOKEN}
     else:
         caption = caption_for(f)
-        params = {"image_url": raw + f, "caption": caption + CAPTION_END, "access_token": TOKEN}
+        params = {"image_url": raw + f, "caption": finish(caption), "access_token": TOKEN}
     is_photo = kind == "feed" and not os.path.isdir(f)
     created = create_media(params, os.path.splitext(f)[0] + ".tags.json", photo=True) if is_photo else post(f"{GRAPH}/{IG_USER}/media", params)
     cid = created.get("id")
