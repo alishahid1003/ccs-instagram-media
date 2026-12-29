@@ -23,4 +23,5 @@ Finished Instagram Story images for Custom Crafted Sites (@ccswebsitesli), plus 
 ## Rules
 - This repo is PUBLIC. Put only finished, ready-to-post images here. No passwords, keys, tokens, client data, or business plans. Secrets go in GitHub Actions secrets only.
 - Daily rhythm (Ali bin Shahid approved Dec 12, 2026): 1 Story (9 AM) + 1 Reel (12:37 PM) + 1 feed post (7:47 PM). No more than that per day. Never queue a date that already has a Story scheduled elsewhere.
+- TIME TEST (Ali let Claude + Ccs decide, Dec 28, 2026): on Dec 30, Jan 1, Jan 3 and Jan 5 the Reel (7 PM) and feed post (12:37 PM) swap, both posted by Offline Jarvis. A Reel missing in the afternoon on those days is NOT a problem.
 - Never spend money, DM, comment, or change the website from here.

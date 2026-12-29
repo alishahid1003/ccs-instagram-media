@@ -266,9 +266,20 @@ def post_reel():
 WINDOWS = {"story": ((9, 7), (21, 0)), "reel": ((12, 37), (23, 0)), "feed": ((19, 47), (23, 30))}
 
 
+# Reel time test (Ali bin Shahid said Claude + Ccs decide, Dec 28, 2026): on these 4 days the Reel
+# and the feed post swap times, so they don't compete. Every other day stays the same.
+# To end the test early, empty this set. After Jan 5 it does nothing.
+SWAP_DAYS = {"2026-12-30", "2027-01-01", "2027-01-03", "2027-01-05"}
+SWAP_WINDOWS = {"reel": ((19, 0), (23, 30)), "feed": ((12, 37), (23, 30))}
+
+
+def swap_day(now=None):
+    return (now or dt.datetime.now(NY)).date().isoformat() in SWAP_DAYS
+
+
 def due(kind, now=None):
     now = now or dt.datetime.now(NY)
-    start, end = WINDOWS[kind]
+    start, end = (SWAP_WINDOWS if swap_day(now) else {}).get(kind) or WINDOWS[kind]
     return start <= (now.hour, now.minute) < end
 
 
@@ -332,7 +343,7 @@ def run(kind):
     if os.path.exists("STOP"):
         print("STOP file present - skipping"); return
     refresh_token()
-    if not claude_is_down():
+    if not claude_is_down() and not (kind == "feed" and swap_day()):
         print("Claude bots are running - they handle posting"); return
     if already_posted_today(kind):
         print(f"A {kind} already went up today - skipping"); return
